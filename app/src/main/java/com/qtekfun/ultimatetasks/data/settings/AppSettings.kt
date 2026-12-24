@@ -10,6 +10,8 @@ data class AppSettings(
     val amoled: Boolean = false,
     /** Material You colors from the wallpaper (Android 12+). */
     val dynamicColor: Boolean = true,
+    val homeLayout: HomeLayout = HomeLayout.GRID,
+    val style: AppStyle = AppStyle.SERENE,
     /** Where new tasks go when no list is open (RF-14); null: the first list that can be written. */
     val defaultList: String? = null,
     /** Deleting lists is hidden until turned on, so it is never done by accident (RF-08). */

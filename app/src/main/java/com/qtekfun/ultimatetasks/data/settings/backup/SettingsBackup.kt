@@ -9,6 +9,8 @@ import com.qtekfun.ultimatetasks.data.local.UltimateTasksDatabase
 import com.qtekfun.ultimatetasks.data.remote.Credentials
 import com.qtekfun.ultimatetasks.data.remote.ServerUrl
 import com.qtekfun.ultimatetasks.data.settings.AppSettings
+import com.qtekfun.ultimatetasks.data.settings.AppStyle
+import com.qtekfun.ultimatetasks.data.settings.HomeLayout
 import com.qtekfun.ultimatetasks.data.settings.ListPrefs
 import com.qtekfun.ultimatetasks.data.settings.PendingListPrefs
 import com.qtekfun.ultimatetasks.data.settings.SettingsRepository
@@ -43,7 +45,10 @@ data class BackupSettings(
     /** Missing in backups made before robust mode existed. */
     val robustMode: Boolean = false,
     // Older backups have none: the default applies.
-    val missedWindowHours: Int = AppSettings.DEFAULT_MISSED_WINDOW_HOURS
+    val missedWindowHours: Int = AppSettings.DEFAULT_MISSED_WINDOW_HOURS,
+    // Names of the enums; backups made before these settings existed have neither.
+    val homeLayout: String = HomeLayout.GRID.name,
+    val style: String = AppStyle.SERENE.name
 )
 
 @Serializable
@@ -171,11 +176,16 @@ private fun AppSettings.toBackup() = BackupSettings(
     alarmClock = alarmClock,
     allDayHour = allDayHour,
     robustMode = robustMode,
-    missedWindowHours = missedWindowHours
+    missedWindowHours = missedWindowHours,
+    homeLayout = homeLayout.name,
+    style = style.name
 )
 
 private fun BackupSettings.toSettings(): AppSettings = AppSettings(
     theme = ThemeMode.entries.firstOrNull { it.name == theme } ?: AppSettings().theme,
+    homeLayout = HomeLayout.entries.firstOrNull { it.name == homeLayout }
+        ?: AppSettings().homeLayout,
+    style = AppStyle.entries.firstOrNull { it.name == style } ?: AppSettings().style,
     amoled = amoled,
     dynamicColor = dynamicColor,
     defaultList = defaultList,

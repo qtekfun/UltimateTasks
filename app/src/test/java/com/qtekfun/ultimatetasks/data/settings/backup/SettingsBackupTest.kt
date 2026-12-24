@@ -10,7 +10,9 @@ import com.qtekfun.ultimatetasks.data.local.entity.TaskListEntity
 import com.qtekfun.ultimatetasks.data.local.inMemoryDatabase
 import com.qtekfun.ultimatetasks.data.remote.Credentials
 import com.qtekfun.ultimatetasks.data.settings.AppSettings
+import com.qtekfun.ultimatetasks.data.settings.AppStyle
 import com.qtekfun.ultimatetasks.data.settings.FakePreferences
+import com.qtekfun.ultimatetasks.data.settings.HomeLayout
 import com.qtekfun.ultimatetasks.data.settings.PendingListPrefs
 import com.qtekfun.ultimatetasks.data.settings.SettingFlag
 import com.qtekfun.ultimatetasks.data.settings.SettingsRepository
@@ -56,6 +58,8 @@ class SettingsBackupTest {
         coEvery { store.load(1) } returns Credentials("ana", "app-password")
         oldPhone.setTheme(ThemeMode.DARK)
         oldPhone.setFlag(SettingFlag.AMOLED, true)
+        oldPhone.setHomeLayout(HomeLayout.TODAY_FIRST)
+        oldPhone.setStyle(AppStyle.EXPRESSIVE)
         oldPhone.setAllDayHour(8)
         oldPhone.setMissedWindowHours(6)
         oldPhone.setDefaultList("/a/")
@@ -92,6 +96,37 @@ class SettingsBackupTest {
         assertTrue(restored.robustMode)
         assertEquals(8 to "/a/", restored.allDayHour to restored.defaultList)
         assertEquals(6, restored.missedWindowHours)
+        assertEquals(HomeLayout.TODAY_FIRST, restored.homeLayout)
+        assertEquals(AppStyle.EXPRESSIVE, restored.style)
+    }
+
+    @Test
+    fun `a backup without home layout and style restores the defaults`() = runTest {
+        val backup = exported(withSession = false)
+        val old = backup
+            .replace(",\"homeLayout\":\"TODAY_FIRST\"", "")
+            .replace(",\"style\":\"EXPRESSIVE\"", "")
+        assertFalse("homeLayout" in old || "style" in old)
+        assertDefaultAppearanceRestored(old)
+    }
+
+    @Test
+    fun `unknown home layout and style restore the defaults`() = runTest {
+        val backup = exported(withSession = false)
+        val newer = backup.replace("TODAY_FIRST", "CALENDAR").replace("EXPRESSIVE", "NEON")
+        assertTrue("CALENDAR" in newer && "NEON" in newer)
+        assertDefaultAppearanceRestored(newer)
+    }
+
+    /** Restores over a phone with other choices, so the defaults are really written. */
+    private suspend fun assertDefaultAppearanceRestored(backup: String) {
+        newPhone.setHomeLayout(HomeLayout.TODAY_FIRST)
+        newPhone.setStyle(AppStyle.EXPRESSIVE)
+        val (restorer, _) = restorer(null)
+        assertEquals(RestoreResult.Restored(0), restorer.restore(backup, null))
+        val restored = newPhone.settings.first()
+        assertEquals(HomeLayout.GRID, restored.homeLayout)
+        assertEquals(AppStyle.SERENE, restored.style)
     }
 
     @Test
