@@ -9,6 +9,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.3] - 2026-12-24
+
+A layout made for tablets and foldables.
+
+### Added
+- On tablets, foldables and landscape, home is a sidebar that marks the open list, the list and task details are rounded panes sized to the window, and settings, sign-in and the other single screens keep a comfortable width.
+
+### Fixed
+- With two panes and a task open, choosing another list now shows it.
+- With several panes, a task half typed in one list is added to that list when you switch to another, and "New task" focuses the field even when its list is already open.
+
 ## [1.1.0-rc.2] - 2026-12-24
 
 Choose how the app looks and what home leads with.

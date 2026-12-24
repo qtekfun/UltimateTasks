@@ -1,0 +1,4 @@
+Pensada para tablets y plegables:
+- El inicio es una barra lateral que marca la lista abierta; la lista y el detalle son paneles redondeados, ajustados a la ventana.
+- Ajustes, inicio de sesión y demás pantallas sueltas mantienen un ancho cómodo.
+- Elegir otra lista con una tarea abierta ahora la muestra.

@@ -26,6 +26,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -60,6 +61,8 @@ fun TaskListScreen(
     onBack: () -> Unit,
     onOpenTask: (Long) -> Unit,
     startAdding: Boolean = false,
+    onAddingStarted: () -> Unit = {},
+    showBack: Boolean = true,
     viewModel: TaskListViewModel = viewModel(),
     lists: ListsViewModel = viewModel()
 ) {
@@ -77,7 +80,7 @@ fun TaskListScreen(
             } else {
                 MaterialTheme.colorScheme.screen
             }
-            ScreenTopBar(title = "", onBack = onBack, color = barColor) {
+            ScreenTopBar(title = "", onBack = onBack.takeIf { showBack }, color = barColor) {
                 ListMenu(state, source, viewModel::toggleShowCompleted) { menu ->
                     SortMenuItems(
                         viewModel.ordering,
@@ -96,12 +99,16 @@ fun TaskListScreen(
             if (source is TaskSource.List &&
                 state.list?.writable == true
             ) {
-                NewTaskBar(
-                    color,
-                    startAdding,
-                    onAdd = viewModel::add,
-                    onAddAndOpen = { viewModel.add(it, onOpenTask) }
-                )
+                // Each list has its own: text left in one is added to it, not to the next.
+                key(source) {
+                    NewTaskBar(
+                        color,
+                        startAdding,
+                        onFocused = onAddingStarted,
+                        onAdd = viewModel::add,
+                        onAddAndOpen = { viewModel.add(it, onOpenTask) }
+                    )
+                }
             }
         },
         containerColor = MaterialTheme.colorScheme.screen

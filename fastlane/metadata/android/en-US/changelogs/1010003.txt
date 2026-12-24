@@ -1,0 +1,4 @@
+Made for tablets and foldables:
+- Home is a sidebar that marks the open list; the list and the task details are rounded panes sized to the window.
+- Settings, sign-in and the other single screens keep a comfortable width.
+- Choosing another list with a task open now shows it.

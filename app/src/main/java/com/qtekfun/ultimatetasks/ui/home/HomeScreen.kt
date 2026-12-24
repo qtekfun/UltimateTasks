@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,11 +52,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -80,6 +83,7 @@ import com.qtekfun.ultimatetasks.ui.theme.ListIcons
 import com.qtekfun.ultimatetasks.ui.theme.expressiveStyle
 import com.qtekfun.ultimatetasks.ui.theme.listTones
 import com.qtekfun.ultimatetasks.ui.theme.screen
+import com.qtekfun.ultimatetasks.ui.theme.sidebar
 
 /**
  * The home screen (RF-02). By default, as in Apple Reminders: four smart lists in color, then
@@ -111,7 +115,9 @@ fun HomeScreen(
                     true
             }
         },
-        containerColor = MaterialTheme.colorScheme.screen,
+        containerColor = with(MaterialTheme.colorScheme) {
+            if (LocalSidebar.current == null) screen else sidebar
+        },
         topBar = { HomeTopBar(viewModel, actions) }
     ) { padding ->
         val query by viewModel.query.collectAsStateWithLifecycle()
@@ -211,24 +217,37 @@ private fun ListRows(data: HomeData?, onOpen: (TaskSource) -> Unit) {
 @Composable
 private fun ListRow(summary: ListSummary, onClick: () -> Unit) {
     val tones = listTones(ListColors.of(summary.list.color))
+    val sidebar = LocalSidebar.current
+    val selected = sidebar?.selected == TaskSource.List(summary.list.href)
+    val content = if (selected) tones.onContainer else MaterialTheme.colorScheme.onSurface
+    val muted = if (selected) tones.onContainer else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(
-            min = 64.dp
-        ).clickable(role = Role.Button, onClick = onClick).padding(start = 14.dp, end = 20.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+            .background(if (selected) tones.container else Color.Transparent)
+            .clickable(role = Role.Button, onClick = onClick)
+            .then(
+                if (sidebar == null) {
+                    Modifier
+                } else {
+                    Modifier.semantics { this.selected = selected }
+                }
+            )
+            .padding(start = 14.dp, end = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        CookieBadge(42.dp, tones.container) {
+        CookieBadge(42.dp, if (selected) tones.accent else tones.container) {
             Icon(
                 ListIcons.of(summary.list.icon),
                 contentDescription = null,
-                tint = tones.onContainer,
+                tint = if (selected) tones.onAccent else tones.onContainer,
                 modifier = Modifier.size(22.dp)
             )
         }
         Text(
             summary.list.name,
             style = MaterialTheme.typography.bodyLargeEmphasized,
+            color = content,
             modifier = Modifier.weight(1f)
         )
         if (!summary.list.writable) {
@@ -236,13 +255,13 @@ private fun ListRow(summary: ListSummary, onClick: () -> Unit) {
                 Icons.Default.Lock,
                 contentDescription = stringResource(R.string.read_only_list),
                 modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = muted
             )
         }
         Text(
             "${summary.open}",
             style = MaterialTheme.typography.bodyLargeEmphasized,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = muted
         )
     }
 }

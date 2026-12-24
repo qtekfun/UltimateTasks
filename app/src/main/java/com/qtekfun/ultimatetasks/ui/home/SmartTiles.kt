@@ -6,6 +6,7 @@ package com.qtekfun.ultimatetasks.ui.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -42,6 +44,7 @@ import com.qtekfun.ultimatetasks.domain.task.SmartList
 import com.qtekfun.ultimatetasks.domain.task.TaskSource
 import com.qtekfun.ultimatetasks.ui.list.smartColor
 import com.qtekfun.ultimatetasks.ui.list.smartName
+import com.qtekfun.ultimatetasks.ui.theme.SegmentTokens
 import com.qtekfun.ultimatetasks.ui.theme.listTones
 import java.time.LocalDate
 
@@ -54,6 +57,18 @@ private val SMALL = 10.dp
 
 @Composable
 fun SmartGrid(counts: SmartCounts, onOpen: (TaskSource) -> Unit) {
+    val fontScale = LocalDensity.current.fontScale
+    BoxWithConstraints {
+        if (smartColumns(maxWidth.value, fontScale) == 1) {
+            SmartRows(counts, onOpen)
+        } else {
+            SmartSquare(counts, onOpen)
+        }
+    }
+}
+
+@Composable
+private fun SmartSquare(counts: SmartCounts, onOpen: (TaskSource) -> Unit) {
     val half = Modifier.fillMaxHeight()
     Column(verticalArrangement = Arrangement.spacedBy(TILE_GAP)) {
         // Tiles side by side keep the same height when one label wraps.
@@ -78,6 +93,22 @@ fun SmartGrid(counts: SmartCounts, onOpen: (TaskSource) -> Unit) {
     }
 }
 
+/** One view per row, for a narrow sidebar or a large font. */
+@Composable
+private fun SmartRows(counts: SmartCounts, onOpen: (TaskSource) -> Unit) {
+    val rows = listOf(
+        SmartList.TODAY to counts.today,
+        SmartList.SCHEDULED to counts.scheduled,
+        SmartList.ALL to counts.all,
+        SmartList.COMPLETED to null
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(SegmentTokens.gap)) {
+        rows.forEachIndexed { index, (kind, count) ->
+            SmartRow(kind, count, SegmentTokens.shape(index, rows.size), onOpen)
+        }
+    }
+}
+
 private val TILE_GAP = 6.dp
 
 /** Today stands out in full color; the others are tonal. */
@@ -89,15 +120,7 @@ private fun SmartTile(
     onOpen: (TaskSource) -> Unit,
     modifier: Modifier
 ) {
-    val tones = listTones(smartColor(kind))
-    val main = kind == SmartList.TODAY
-    Surface(
-        onClick = { onOpen(TaskSource.Smart(kind)) },
-        shape = shape,
-        color = if (main) tones.accent else tones.container,
-        contentColor = if (main) tones.onAccent else tones.onContainer,
-        modifier = modifier.heightIn(min = 112.dp).semantics { role = Role.Button }
-    ) {
+    SmartSurface(kind, shape, onOpen, modifier.heightIn(min = 112.dp)) {
         Column(
             Modifier.padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween
@@ -107,11 +130,7 @@ private fun SmartTile(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                if (main) {
-                    SmartIcon(kind, tones.onAccent, tones.accent)
-                } else {
-                    SmartIcon(kind, tones.accent, tones.onAccent)
-                }
+                SmartTileIcon(kind)
                 count?.let {
                     Text("$it", style = MaterialTheme.typography.displaySmallEmphasized)
                 }
@@ -121,6 +140,58 @@ private fun SmartTile(
                 style = MaterialTheme.typography.titleMediumEmphasized
             )
         }
+    }
+}
+
+@Composable
+private fun SmartRow(kind: SmartList, count: Int?, shape: Shape, onOpen: (TaskSource) -> Unit) {
+    SmartSurface(kind, shape, onOpen, Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            SmartTileIcon(kind)
+            Text(
+                stringResource(smartName(kind)),
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                modifier = Modifier.weight(1f)
+            )
+            count?.let { Text("$it", style = MaterialTheme.typography.titleLargeEmphasized) }
+        }
+    }
+}
+
+/** The colored, clickable surface of a view; outlined when the sidebar shows it. */
+@Composable
+private fun SmartSurface(
+    kind: SmartList,
+    shape: Shape,
+    onOpen: (TaskSource) -> Unit,
+    modifier: Modifier,
+    content: @Composable () -> Unit
+) {
+    val tones = listTones(smartColor(kind))
+    val main = kind == SmartList.TODAY
+    val source = TaskSource.Smart(kind)
+    Surface(
+        onClick = { onOpen(source) },
+        shape = shape,
+        color = if (main) tones.accent else tones.container,
+        contentColor = if (main) tones.onAccent else tones.onContainer,
+        border = sidebarBorder(source, tones.onContainer),
+        modifier = modifier.semantics { role = Role.Button }.markedInSidebar(source),
+        content = content
+    )
+}
+
+@Composable
+private fun SmartTileIcon(kind: SmartList) {
+    val tones = listTones(smartColor(kind))
+    if (kind == SmartList.TODAY) {
+        SmartIcon(kind, tones.onAccent, tones.accent)
+    } else {
+        SmartIcon(kind, tones.accent, tones.onAccent)
     }
 }
 

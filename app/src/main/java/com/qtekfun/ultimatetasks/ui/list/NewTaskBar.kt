@@ -53,17 +53,20 @@ import com.qtekfun.ultimatetasks.ui.theme.listTones
 @Composable
 fun NewTaskBar(
     color: Color,
+    /** Asks for the keyboard; [onFocused] tells it was done, so it is not asked again. */
     focused: Boolean,
+    onFocused: () -> Unit,
     onAdd: (String) -> Unit,
     onAddAndOpen: (String) -> Unit
 ) {
     val tones = listTones(color)
     var text by rememberSaveable { mutableStateOf("") }
-    var focusPending by rememberSaveable { mutableStateOf(focused) }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        if (focusPending) focus.requestFocus()
-        focusPending = false
+    LaunchedEffect(focused) {
+        if (focused) {
+            focus.requestFocus()
+            onFocused()
+        }
     }
     val send = { action: (String) -> Unit ->
         val title = text
