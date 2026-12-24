@@ -9,6 +9,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.2] - 2026-12-24
+
+Choose how the app looks and what home leads with.
+
+### Added
+- A Home setting in Appearance: the smart list grid, or Today first, with the progress of the day and today's tasks right on the home screen. It is part of the settings backup.
+- A Style setting in Appearance: Serene, or Expressive, with big shapes, blocks of color for the lists and tinted titles. It is part of the settings backup.
+
 ## [1.1.0-rc.1] - 2026-12-24
 
 A new look, based on Material 3 Expressive.
@@ -16,8 +24,6 @@ A new look, based on Material 3 Expressive.
 ### Added
 - A field to add tasks is always at the foot of each list. Enter adds the task and opens its details; the + button adds it and lets you type the next one.
 - Each list shows how many tasks are left.
-- A Home setting in Appearance: the smart list grid, or Today first, with the progress of the day and today's tasks right on the home screen. It is part of the settings backup.
-- A Style setting in Appearance: Serene, or Expressive, with big shapes, blocks of color for the lists and tinted titles. It is part of the settings backup.
 
 ### Changed
 - New look, based on Material 3 Expressive: grouped rows, bolder titles, livelier motion and shapes, and list colors that adapt to stay readable in light and dark.
