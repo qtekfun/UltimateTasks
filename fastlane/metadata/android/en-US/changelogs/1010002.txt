@@ -1,0 +1,3 @@
+Two new settings in Appearance:
+- Style: Serene, or Expressive, with big shapes, blocks of color for the lists and tinted titles.
+- Home: the smart list grid, or Today first, with the progress of the day and today's tasks right on the home screen.

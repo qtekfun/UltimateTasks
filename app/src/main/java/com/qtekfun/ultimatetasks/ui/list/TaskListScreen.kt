@@ -5,9 +5,7 @@ package com.qtekfun.ultimatetasks.ui.list
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,18 +31,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatetasks.R
-import com.qtekfun.ultimatetasks.domain.recurrence.RepeatingTasks
 import com.qtekfun.ultimatetasks.domain.task.GroupKey
 import com.qtekfun.ultimatetasks.domain.task.SmartList
 import com.qtekfun.ultimatetasks.domain.task.Subtasks
@@ -56,6 +49,7 @@ import com.qtekfun.ultimatetasks.ui.lists.ListMessages
 import com.qtekfun.ultimatetasks.ui.lists.ListsViewModel
 import com.qtekfun.ultimatetasks.ui.theme.ListColors
 import com.qtekfun.ultimatetasks.ui.theme.SegmentTokens
+import com.qtekfun.ultimatetasks.ui.theme.expressiveStyle
 import com.qtekfun.ultimatetasks.ui.theme.listTones
 import com.qtekfun.ultimatetasks.ui.theme.screen
 
@@ -78,7 +72,12 @@ fun TaskListScreen(
     ListMessages(lists, snackbar)
     Scaffold(
         topBar = {
-            ScreenTopBar(title = "", onBack = onBack) {
+            val barColor = if (expressiveStyle) {
+                listTones(color).container
+            } else {
+                MaterialTheme.colorScheme.screen
+            }
+            ScreenTopBar(title = "", onBack = onBack, color = barColor) {
                 ListMenu(state, source, viewModel::toggleShowCompleted) { menu ->
                     SortMenuItems(
                         viewModel.ordering,
@@ -119,11 +118,7 @@ fun TaskListScreen(
 
 /** "Completed · Undo" after checking a task (RF-04). */
 @Composable
-private fun UndoSnackbar(
-    state: TaskListState,
-    snackbar: SnackbarHostState,
-    viewModel: TaskListViewModel
-) {
+fun UndoSnackbar(state: TaskListState, snackbar: SnackbarHostState, viewModel: TaskListViewModel) {
     val completedText = stringResource(R.string.task_completed)
     val undoText = stringResource(R.string.undo)
     LaunchedEffect(state.lastCompleted) {
@@ -161,7 +156,11 @@ private fun TaskListContent(
         },
         contentPadding = PaddingValues(bottom = 16.dp)
     ) {
-        item { ListTitle(titleOf(source, state.list?.name), source, state, color) }
+        item {
+            val counted = source != TaskSource.Smart(SmartList.COMPLETED) && state.source == source
+            val left = state.tasks.count { !it.completed }.takeIf { counted }
+            ListTitle(titleOf(source, state.list?.name), left, color)
+        }
         state.groups.forEach { group ->
             if (group.key != GroupKey.None) {
                 item(key = "header:${group.key}") { GroupHeader(group.key, state) }
@@ -180,12 +179,7 @@ private fun TaskListContent(
                             group.key !is GroupKey.InList
                     },
                     actions = TaskRowActions(
-                        // Repeating rules the app cannot follow are left to other clients.
-                        onCheckedChange = { done: Boolean -> viewModel.setCompleted(task, done) }
-                            .takeIf {
-                                list?.writable == true &&
-                                    RepeatingTasks.understood(task.recurrence)
-                            },
+                        onCheckedChange = checkAction(task, list, viewModel::setCompleted),
                         onClick = { onOpenTask(task.id) },
                         onToggleChildren = { viewModel.toggleCollapsed(task.uid) }.takeIf {
                             row.children >
@@ -240,25 +234,5 @@ private fun ListMenu(
 private fun EmptyTasks() {
     Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
         Text(stringResource(R.string.no_tasks), color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/** The big title of the list, in a neutral color (requested), and how much is left in it. */
-@Composable
-private fun ListTitle(title: String, source: TaskSource, state: TaskListState, color: Color) {
-    Column(Modifier.padding(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 20.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.displaySmallEmphasized,
-            modifier = Modifier.semantics { heading() }
-        )
-        if (source != TaskSource.Smart(SmartList.COMPLETED) && state.source == source) {
-            val open = state.tasks.count { !it.completed }
-            Text(
-                pluralStringResource(R.plurals.tasks_left, open, open),
-                style = MaterialTheme.typography.titleMedium,
-                color = listTones(color).accent
-            )
-        }
     }
 }

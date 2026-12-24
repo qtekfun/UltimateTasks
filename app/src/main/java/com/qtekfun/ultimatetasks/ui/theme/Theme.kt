@@ -13,8 +13,10 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import com.qtekfun.ultimatetasks.data.settings.AppStyle
 import com.qtekfun.ultimatetasks.data.settings.ThemeMode
 
 internal val LightColors = lightColorScheme(
@@ -73,11 +75,14 @@ fun UltimateTasksTheme(options: ThemeOptions = ThemeOptions(), content: @Composa
         dynamicLight = if (dynamic) dynamicLightColorScheme(context) else null,
         dynamicDark = if (dynamic) dynamicDarkColorScheme(context) else null
     )
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        motionScheme = MotionScheme.expressive(),
-        shapes = UltimateTasksShapes,
-        typography = UltimateTasksTypography,
-        content = content
-    )
+    val expressive = options.style == AppStyle.EXPRESSIVE
+    CompositionLocalProvider(LocalAppStyle provides options.style) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            motionScheme = MotionScheme.expressive(),
+            shapes = if (expressive) ExpressiveShapes else UltimateTasksShapes,
+            typography = if (expressive) ExpressiveTypography else UltimateTasksTypography,
+            content = content
+        )
+    }
 }

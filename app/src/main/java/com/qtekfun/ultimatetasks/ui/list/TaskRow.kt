@@ -50,6 +50,7 @@ import com.qtekfun.ultimatetasks.domain.task.TaskRowItem
 import com.qtekfun.ultimatetasks.domain.task.priorityMarks
 import com.qtekfun.ultimatetasks.ui.components.RoundCheckbox
 import com.qtekfun.ultimatetasks.ui.theme.SegmentTokens
+import com.qtekfun.ultimatetasks.ui.theme.expressiveStyle
 import com.qtekfun.ultimatetasks.ui.theme.listTones
 import com.qtekfun.ultimatetasks.ui.theme.segment
 import java.time.Instant
@@ -77,7 +78,7 @@ fun TaskRow(
     val due = task.due?.let { DueDates.info(it, task.dueZone, now, zone) }
     Row(
         modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(shape)
-            .background(MaterialTheme.colorScheme.segment).heightIn(min = 60.dp).clickable(
+            .background(rowColor()).heightIn(min = 60.dp).clickable(
                 role = Role.Button,
                 onClickLabel = stringResource(R.string.task_open_details),
                 onClick = actions.onClick
@@ -277,3 +278,8 @@ private const val LOW_MARKS = 1
 
 /** Indent of a subtask, in dp (RF-07). */
 private const val INDENT = 32
+
+/** Expressive leaves the rows bare on the screen, under the tinted title. */
+@Composable
+private fun rowColor(): Color =
+    if (expressiveStyle) Color.Transparent else MaterialTheme.colorScheme.segment

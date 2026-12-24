@@ -8,6 +8,7 @@ import androidx.room3.Query
 import com.qtekfun.ultimatetasks.data.local.entity.TaskEntity
 import com.qtekfun.ultimatetasks.data.local.model.ListCount
 import com.qtekfun.ultimatetasks.data.local.model.SmartCounts
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 
 /** Tasks not deleted, of visible lists; queries add their own conditions after it. */
@@ -32,6 +33,14 @@ interface SmartListDao {
             "AND t.accountId = :accountId"
     )
     fun observeCounts(accountId: Long, tomorrow: String): Flow<SmartCounts>
+
+    /** Tasks completed from [from] up to, not including, [until]: the ones done on one day. */
+    @Query(
+        "SELECT COUNT(*) $VISIBLE_TASKS" +
+            "AND t.accountId = :accountId AND t.completed " +
+            "AND t.completedAt >= :from AND t.completedAt < :until"
+    )
+    fun observeCompletedBetween(accountId: Long, from: Instant, until: Instant): Flow<Int>
 
     @Query(
         "SELECT listHref, COUNT(*) AS open FROM task " +

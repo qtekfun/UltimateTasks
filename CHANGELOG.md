@@ -9,6 +9,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.2] - 2026-12-24
+
+Choose how the app looks and what home leads with.
+
+### Added
+- A Home setting in Appearance: the smart list grid, or Today first, with the progress of the day and today's tasks right on the home screen. It is part of the settings backup.
+- A Style setting in Appearance: Serene, or Expressive, with big shapes, blocks of color for the lists and tinted titles. It is part of the settings backup.
+
 ## [1.1.0-rc.1] - 2026-12-24
 
 A new look, based on Material 3 Expressive.

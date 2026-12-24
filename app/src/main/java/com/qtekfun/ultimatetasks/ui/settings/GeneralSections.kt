@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatetasks.R
 import com.qtekfun.ultimatetasks.data.local.entity.TaskListEntity
 import com.qtekfun.ultimatetasks.data.settings.AppSettings
+import com.qtekfun.ultimatetasks.data.settings.AppStyle
+import com.qtekfun.ultimatetasks.data.settings.HomeLayout
 import com.qtekfun.ultimatetasks.data.settings.SettingFlag
 import com.qtekfun.ultimatetasks.data.settings.SettingsRepository
 import com.qtekfun.ultimatetasks.data.settings.ThemeMode
@@ -85,20 +87,36 @@ fun ListsSection(
     }
 }
 
-/** Theme, pure black, wallpaper colors and language. */
+/** Theme, style, home, pure black, wallpaper colors and language (RF-16). */
 @Composable
 fun AppearanceSection(settings: AppSettings, repository: SettingsRepository) {
     Segments {
         segment {
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(stringResource(R.string.settings_theme), Modifier.weight(1f))
-                Choice(themeName(settings.theme), ThemeMode.entries, {
-                    themeName(it)
-                }, repository::setTheme)
-            }
+            ChoiceRow(
+                R.string.settings_theme,
+                settings.theme,
+                ThemeMode.entries,
+                { themeName(it) },
+                repository::setTheme
+            )
+        }
+        segment {
+            ChoiceRow(
+                R.string.settings_style,
+                settings.style,
+                AppStyle.entries,
+                { styleName(it) },
+                repository::setStyle
+            )
+        }
+        segment {
+            ChoiceRow(
+                R.string.settings_home,
+                settings.homeLayout,
+                HomeLayout.entries,
+                { homeName(it) },
+                repository::setHomeLayout
+            )
         }
         segment {
             SwitchSetting(
@@ -163,3 +181,36 @@ private fun languageName(language: AppLanguage): String = when (language) {
 
     AppLanguage.SPANISH -> "Español"
 }
+
+@Composable
+private fun <T> ChoiceRow(
+    label: Int,
+    value: T,
+    options: List<T>,
+    name: @Composable (T) -> String,
+    onPick: (T) -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(stringResource(label), Modifier.weight(1f))
+        Choice(name(value), options, name, onPick)
+    }
+}
+
+@Composable
+private fun styleName(style: AppStyle): String = stringResource(
+    when (style) {
+        AppStyle.SERENE -> R.string.style_serene
+        AppStyle.EXPRESSIVE -> R.string.style_expressive
+    }
+)
+
+@Composable
+private fun homeName(layout: HomeLayout): String = stringResource(
+    when (layout) {
+        HomeLayout.GRID -> R.string.home_grid
+        HomeLayout.TODAY_FIRST -> R.string.home_today_first
+    }
+)

@@ -46,7 +46,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(AppSettings())
             UltimateTasksTheme(
-                ThemeOptions(settings.theme, settings.amoled, settings.dynamicColor)
+                ThemeOptions(
+                    settings.theme,
+                    settings.amoled,
+                    settings.dynamicColor,
+                    settings.style
+                )
             ) {
                 val sessionViewModel: SessionViewModel = viewModel()
                 val session by sessionViewModel.state.collectAsStateWithLifecycle()

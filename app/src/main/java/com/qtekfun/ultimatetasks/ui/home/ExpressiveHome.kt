@@ -1,0 +1,164 @@
+// SPDX-FileCopyrightText: 2026 UltimateTasks contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.qtekfun.ultimatetasks.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.qtekfun.ultimatetasks.R
+import com.qtekfun.ultimatetasks.data.local.model.SmartCounts
+import com.qtekfun.ultimatetasks.data.task.ListSummary
+import com.qtekfun.ultimatetasks.domain.task.SmartList
+import com.qtekfun.ultimatetasks.domain.task.TaskSource
+import com.qtekfun.ultimatetasks.ui.components.cookieShape
+import com.qtekfun.ultimatetasks.ui.list.smartColor
+import com.qtekfun.ultimatetasks.ui.list.smartName
+import com.qtekfun.ultimatetasks.ui.theme.ListColors
+import com.qtekfun.ultimatetasks.ui.theme.listTones
+
+/** Text stops fitting in the shapes past this font scale, so plain rows take over. */
+private const val MAX_FONT_SCALE = 1.3f
+
+/** Whether the shapes of the Expressive home fit the user's font size. */
+@Composable
+fun shapesFit(): Boolean = LocalDensity.current.fontScale <= MAX_FONT_SCALE
+
+private val shapes = mapOf(
+    SmartList.TODAY to cookieShape(lobes = 12, depth = 0.05f),
+    SmartList.SCHEDULED to cookieShape(lobes = 4, depth = 0.09f, turned = true),
+    SmartList.ALL to cookieShape(lobes = 6, depth = 0.07f),
+    SmartList.COMPLETED to cookieShape(lobes = 8, depth = 0.06f)
+)
+
+/** The smart lists of the Expressive style: one shape each, with its count (RF-16). */
+@Composable
+fun ShapeGrid(counts: SmartCounts, onOpen: (TaskSource) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ShapeTile(SmartList.TODAY, counts.today, onOpen, Modifier.weight(1f))
+            ShapeTile(SmartList.SCHEDULED, counts.scheduled, onOpen, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ShapeTile(SmartList.ALL, counts.all, onOpen, Modifier.weight(1f))
+            ShapeTile(SmartList.COMPLETED, null, onOpen, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun ShapeTile(
+    kind: SmartList,
+    count: Int?,
+    onOpen: (TaskSource) -> Unit,
+    modifier: Modifier
+) {
+    val tones = listTones(smartColor(kind))
+    val main = kind == SmartList.TODAY
+    Surface(
+        onClick = { onOpen(TaskSource.Smart(kind)) },
+        shape = shapes.getValue(kind),
+        color = if (main) tones.accent else tones.container,
+        contentColor = if (main) tones.onAccent else tones.onContainer,
+        modifier = modifier.aspectRatio(1f).semantics { role = Role.Button }
+    ) {
+        Column(
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (count == null) {
+                Icon(Icons.Default.Check, contentDescription = null, Modifier.size(44.dp))
+            } else {
+                Text("$count", style = MaterialTheme.typography.displaySmallEmphasized)
+            }
+            Text(
+                stringResource(smartName(kind)),
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
+        }
+    }
+}
+
+/** The user's lists as blocks of their color, two to a row, in alternating shapes. */
+@Composable
+fun ListBlocks(lists: List<ListSummary>, onOpen: (TaskSource) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        lists.chunked(2).forEachIndexed { row, pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEachIndexed { column, summary ->
+                    val shape = if ((row + column) % 2 == 0) {
+                        CircleShape
+                    } else {
+                        MaterialTheme.shapes.medium
+                    }
+                    ListBlock(summary, shape, Modifier.weight(1f)) {
+                        onOpen(TaskSource.List(summary.list.href))
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ListBlock(summary: ListSummary, shape: Shape, modifier: Modifier, onClick: () -> Unit) {
+    val tones = listTones(ListColors.of(summary.list.color))
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = tones.container,
+        contentColor = tones.onContainer,
+        modifier = modifier.semantics { role = Role.Button }
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                summary.list.name,
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (!summary.list.writable) {
+                Icon(
+                    Icons.Default.Lock,
+                    contentDescription = stringResource(R.string.read_only_list),
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+            Text("${summary.open}", style = MaterialTheme.typography.titleLargeEmphasized)
+        }
+    }
+}

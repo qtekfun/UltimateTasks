@@ -1,0 +1,3 @@
+Dos ajustes nuevos en Apariencia:
+- Estilo: Sereno, o Expresivo, con formas grandes, listas en bloques de color y títulos teñidos.
+- Inicio: la cuadrícula de vistas, u Hoy primero, con el progreso del día y las tareas de hoy en el propio inicio.

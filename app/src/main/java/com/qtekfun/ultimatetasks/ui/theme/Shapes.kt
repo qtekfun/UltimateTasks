@@ -14,6 +14,12 @@ internal val UltimateTasksShapes = Shapes(
     large = RoundedCornerShape(24.dp)
 )
 
+/** The Expressive style goes for bigger corners. */
+internal val ExpressiveShapes = Shapes(
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(32.dp)
+)
+
 /** Rows in a group: big corners outside, small ones where they meet, a thin gap between. */
 object SegmentTokens {
     val outer: Dp = 24.dp

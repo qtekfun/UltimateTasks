@@ -26,6 +26,7 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
@@ -42,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -50,6 +52,9 @@ import com.qtekfun.ultimatetasks.data.local.entity.TaskEntity
 import com.qtekfun.ultimatetasks.ui.components.LabelValue
 import com.qtekfun.ultimatetasks.ui.components.SegmentCard
 import com.qtekfun.ultimatetasks.ui.components.Segments
+import com.qtekfun.ultimatetasks.ui.theme.ListColors
+import com.qtekfun.ultimatetasks.ui.theme.expressiveStyle
+import com.qtekfun.ultimatetasks.ui.theme.listTones
 
 @Composable
 private fun plainColors() = TextFieldDefaults.colors(
@@ -61,9 +66,37 @@ private fun plainColors() = TextFieldDefaults.colors(
     disabledIndicatorColor = Color.Transparent
 )
 
+/** Expressive: the title is a big block in the color of the list. */
+@Composable
+private fun titleColors(listColor: String?): TextFieldColors {
+    if (!expressiveStyle) return plainColors()
+    val tones = listTones(ListColors.of(listColor))
+    return plainColors().copy(
+        focusedContainerColor = tones.container,
+        unfocusedContainerColor = tones.container,
+        disabledContainerColor = tones.container,
+        focusedTextColor = tones.onContainer,
+        unfocusedTextColor = tones.onContainer,
+        disabledTextColor = tones.onContainer,
+        cursorColor = tones.onContainer
+    )
+}
+
+@Composable
+private fun titleStyle(): TextStyle = if (expressiveStyle) {
+    MaterialTheme.typography.headlineMediumEmphasized
+} else {
+    MaterialTheme.typography.titleLargeEmphasized
+}
+
 /** Title, notes and URL; the text is kept here while typing so the cursor never jumps. */
 @Composable
-fun TextSection(task: TaskEntity, editable: Boolean, viewModel: TaskDetailViewModel) {
+fun TextSection(
+    task: TaskEntity,
+    editable: Boolean,
+    listColor: String?,
+    viewModel: TaskDetailViewModel
+) {
     var title by rememberSaveable(task.id) { mutableStateOf(task.summary) }
     var notes by rememberSaveable(task.id) { mutableStateOf(task.notes) }
     var url by rememberSaveable(task.id) { mutableStateOf(task.url.orEmpty()) }
@@ -77,8 +110,8 @@ fun TextSection(task: TaskEntity, editable: Boolean, viewModel: TaskDetailViewMo
                 },
                 enabled = editable,
                 placeholder = { Text(stringResource(R.string.field_title)) },
-                textStyle = MaterialTheme.typography.titleLargeEmphasized,
-                colors = plainColors(),
+                textStyle = titleStyle(),
+                colors = titleColors(listColor),
                 modifier = Modifier.fillMaxWidth()
             )
         }

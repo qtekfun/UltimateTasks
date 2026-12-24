@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 private const val KEY_THEME = "theme"
+private const val KEY_HOME_LAYOUT = "home_layout"
+private const val KEY_STYLE = "style"
 private const val KEY_DEFAULT_LIST = "default_list"
 private const val KEY_ALL_DAY_HOUR = "all_day_hour"
 private const val KEY_MISSED_WINDOW = "missed_window_hours"
@@ -39,6 +41,11 @@ class SettingsRepository @Inject constructor(
 
     fun setTheme(theme: ThemeMode) = preferences.edit { putString(KEY_THEME, theme.name) }
 
+    fun setHomeLayout(layout: HomeLayout) =
+        preferences.edit { putString(KEY_HOME_LAYOUT, layout.name) }
+
+    fun setStyle(style: AppStyle) = preferences.edit { putString(KEY_STYLE, style.name) }
+
     fun setFlag(flag: SettingFlag, on: Boolean) = preferences.edit { putBoolean(flag.key, on) }
 
     fun setDefaultList(href: String?) = preferences.edit {
@@ -56,6 +63,8 @@ class SettingsRepository @Inject constructor(
     /** Applies every setting at once, from a backup (T23). */
     fun restore(restored: AppSettings) = preferences.edit {
         putString(KEY_THEME, restored.theme.name)
+        putString(KEY_HOME_LAYOUT, restored.homeLayout.name)
+        putString(KEY_STYLE, restored.style.name)
         putBoolean(SettingFlag.AMOLED.key, restored.amoled)
         putBoolean(SettingFlag.DYNAMIC_COLOR.key, restored.dynamicColor)
         if (restored.defaultList ==
@@ -75,8 +84,13 @@ class SettingsRepository @Inject constructor(
     private fun read(): AppSettings {
         val defaults = AppSettings()
         val theme = preferences.getString(KEY_THEME, null)
+        val layout = preferences.getString(KEY_HOME_LAYOUT, null)
+        val style = preferences.getString(KEY_STYLE, null)
         return AppSettings(
             theme = ThemeMode.entries.firstOrNull { it.name == theme } ?: defaults.theme,
+            homeLayout = HomeLayout.entries.firstOrNull { it.name == layout }
+                ?: defaults.homeLayout,
+            style = AppStyle.entries.firstOrNull { it.name == style } ?: defaults.style,
             amoled = preferences.getBoolean(SettingFlag.AMOLED.key, defaults.amoled),
             dynamicColor = preferences.getBoolean(
                 SettingFlag.DYNAMIC_COLOR.key,
