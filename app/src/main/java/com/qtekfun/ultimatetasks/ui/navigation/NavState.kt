@@ -22,6 +22,12 @@ class NavState(wizard: Boolean) {
     /** The list was opened with "New task": ready to type. */
     var adding by mutableStateOf(false)
 
+    /** Opens a list; an open task belongs to what was shown before. */
+    fun open(source: TaskSource) {
+        opened = source
+        task = null
+    }
+
     fun closeList() {
         opened = null
         adding = false

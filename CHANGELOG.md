@@ -12,6 +12,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Added
 - A field to add tasks is always at the foot of each list. Enter adds the task and opens its details; the + button adds it and lets you type the next one.
 - Each list shows how many tasks are left.
+- On tablets, foldables and landscape, home is a sidebar that marks the open list, the list and task details are rounded panes sized to the window, and settings, sign-in and the other single screens keep a comfortable width.
 
 ### Changed
 - New look, based on Material 3 Expressive: grouped rows, bolder titles, livelier motion and shapes, and list colors that adapt to stay readable in light and dark.

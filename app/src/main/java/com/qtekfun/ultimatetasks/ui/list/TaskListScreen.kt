@@ -66,6 +66,7 @@ fun TaskListScreen(
     onBack: () -> Unit,
     onOpenTask: (Long) -> Unit,
     startAdding: Boolean = false,
+    showBack: Boolean = true,
     viewModel: TaskListViewModel = viewModel(),
     lists: ListsViewModel = viewModel()
 ) {
@@ -78,7 +79,7 @@ fun TaskListScreen(
     ListMessages(lists, snackbar)
     Scaffold(
         topBar = {
-            ScreenTopBar(title = "", onBack = onBack) {
+            ScreenTopBar(title = "", onBack = onBack.takeIf { showBack }) {
                 ListMenu(state, source, viewModel::toggleShowCompleted) { menu ->
                     SortMenuItems(
                         viewModel.ordering,

@@ -4,7 +4,9 @@
 package com.qtekfun.ultimatetasks.ui.navigation
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -12,78 +14,134 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatetasks.R
+import com.qtekfun.ultimatetasks.ui.components.CenteredContent
+import com.qtekfun.ultimatetasks.ui.components.CookieBadge
 import com.qtekfun.ultimatetasks.ui.detail.TaskDetailScreen
 import com.qtekfun.ultimatetasks.ui.home.HomeScreen
+import com.qtekfun.ultimatetasks.ui.home.LocalSidebar
+import com.qtekfun.ultimatetasks.ui.home.Sidebar
 import com.qtekfun.ultimatetasks.ui.list.TaskListScreen
-
-private val SIDEBAR = 360.dp
-private val DETAIL = 420.dp
+import com.qtekfun.ultimatetasks.ui.theme.screen
+import com.qtekfun.ultimatetasks.ui.theme.sidebar
 
 /**
- * Home always on the left. With two panes the task replaces the list on the right; with three
- * it opens beside it. Back closes the rightmost thing open.
+ * Home is always the sidebar on the left; the rest are rounded cards. With two panes the task
+ * replaces the list; with three it has its own card beside it, empty until one is chosen. Back
+ * closes the rightmost thing open.
  */
 @Composable
-fun MultiPane(nav: NavState, panes: Panes) {
-    val source = nav.opened
+fun MultiPane(nav: NavState, panes: Panes, widths: PaneWidths) {
     val task = nav.task
-    val safe = WindowInsets.safeDrawing
-    BackHandler(enabled = task != null || source != null) {
+    BackHandler(enabled = task != null || nav.opened != null) {
         if (task != null) nav.task = null else nav.closeList()
     }
-    Row(Modifier.fillMaxSize()) {
-        Box(Modifier.width(SIDEBAR).fillMaxHeight().inner(safe, WindowInsetsSides.End)) {
-            HomeScreen(homeActions(nav))
-        }
-        VerticalDivider()
-        Box(Modifier.weight(1f).fillMaxHeight().inner(safe, middleSides(panes, task != null))) {
-            when {
-                task != null && panes == Panes.TWO -> Detail(nav, task)
-
-                source != null -> TaskListScreen(
-                    source,
-                    onBack = nav::closeList,
-                    onOpenTask = { nav.task = it },
-                    startAdding = nav.adding
-                )
-
-                else -> Placeholder()
+    val detailCard = panes == Panes.THREE && (task != null || nav.opened != null)
+    val margin = widths.margin.dp
+    Surface(
+        Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.sidebar,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) {
+        Row {
+            SidebarPane(nav, widths.sidebar.dp)
+            Card(margin, atEnd = !detailCard, Modifier.weight(1f)) {
+                CenteredContent { MiddlePane(nav, panes) }
             }
-        }
-        if (task != null && panes == Panes.THREE) {
-            VerticalDivider()
-            Box(Modifier.width(DETAIL).fillMaxHeight().inner(safe, WindowInsetsSides.Start)) {
-                Detail(nav, task)
+            if (detailCard) {
+                Card(margin, atEnd = true, width = widths.detail.dp + margin) {
+                    if (task != null) Detail(nav, task) else ChooseTask()
+                }
             }
         }
     }
 }
 
-/**
- * Only the outer panes touch the screen edges: the sides that face another pane drop the
- * cutout and navigation bar insets, so no pane is padded for a camera it does not reach.
- */
-private fun Modifier.inner(safe: WindowInsets, sides: WindowInsetsSides) =
-    consumeWindowInsets(safe.only(sides))
+/** Only the start edge of the screen is the sidebar's: the other side faces the cards. */
+@Composable
+private fun SidebarPane(nav: NavState, width: Dp) {
+    val safe = WindowInsets.safeDrawing
+    Box(
+        Modifier.fillMaxHeight()
+            .consumeWindowInsets(safe.only(WindowInsetsSides.End))
+            .windowInsetsPadding(safe.only(WindowInsetsSides.Start))
+            .width(width)
+    ) {
+        CompositionLocalProvider(LocalSidebar provides Sidebar(nav.opened)) {
+            HomeScreen(homeActions(nav))
+        }
+    }
+}
 
-private fun middleSides(panes: Panes, detailOpen: Boolean) = if (panes == Panes.THREE &&
-    detailOpen
+/**
+ * A rounded pane. It keeps clear of the system bars and the keyboard from outside, so what is
+ * inside adds no insets again; only the card [atEnd] reaches the end edge of the screen. A
+ * [width] does not count those insets.
+ */
+@Composable
+private fun Card(
+    margin: Dp,
+    atEnd: Boolean,
+    modifier: Modifier = Modifier,
+    width: Dp = Dp.Unspecified,
+    content: @Composable () -> Unit
 ) {
-    WindowInsetsSides.Horizontal
-} else {
-    WindowInsetsSides.Start
+    val safe = WindowInsets.safeDrawing
+    val vertical = WindowInsetsSides.Top + WindowInsetsSides.Bottom
+    val applied = if (atEnd) vertical + WindowInsetsSides.End else vertical
+    Surface(
+        modifier = modifier
+            .fillMaxHeight()
+            // Padded first: what is consumed beforehand would not be applied.
+            .windowInsetsPadding(safe.only(applied))
+            .consumeWindowInsets(safe.only(WindowInsetsSides.Horizontal))
+            .width(width)
+            .padding(top = margin, bottom = margin, end = margin),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.screen,
+        content = content
+    )
+}
+
+@Composable
+private fun MiddlePane(nav: NavState, panes: Panes) {
+    val source = nav.opened
+    val task = nav.task
+    when {
+        task != null && panes == Panes.TWO -> Detail(nav, task)
+
+        source != null -> TaskListScreen(
+            source,
+            onBack = nav::closeList,
+            onOpenTask = { nav.task = it },
+            startAdding = nav.adding,
+            // The sidebar is beside it: there is nothing to go back to.
+            showBack = false
+        )
+
+        else -> EmptyPane(Icons.AutoMirrored.Filled.List, R.string.panes_choose_list)
+    }
 }
 
 @Composable
@@ -92,14 +150,29 @@ private fun Detail(nav: NavState, task: Long) {
 }
 
 @Composable
-private fun Placeholder() {
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                stringResource(R.string.panes_choose_list),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.titleMedium
+private fun ChooseTask() = EmptyPane(Icons.Default.Check, R.string.panes_choose_task)
+
+/** What a pane shows while there is nothing chosen for it. */
+@Composable
+private fun EmptyPane(icon: ImageVector, text: Int) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        CookieBadge(88.dp, MaterialTheme.colorScheme.secondaryContainer) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(40.dp)
             )
         }
+        Text(
+            stringResource(text),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center
+        )
     }
 }

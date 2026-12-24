@@ -26,10 +26,17 @@ import com.qtekfun.ultimatetasks.R
 import com.qtekfun.ultimatetasks.ui.theme.screen
 import com.qtekfun.ultimatetasks.ui.theme.segment
 
-/** The top bar of every screen but home: back, a title (it may be empty) and the actions. */
+/**
+ * The top bar of every screen but home: back (unless [onBack] is null), a title (it may be
+ * empty) and the actions.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ScreenTopBar(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
+fun ScreenTopBar(
+    title: String,
+    onBack: (() -> Unit)?,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
     TopAppBar(
         title = {
             if (title.isNotEmpty()) {
@@ -41,7 +48,10 @@ fun ScreenTopBar(title: String, onBack: () -> Unit, actions: @Composable RowScop
             }
         },
         navigationIcon = {
-            BarButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), onBack)
+            if (onBack != null) {
+                val back = stringResource(R.string.back)
+                BarButton(Icons.AutoMirrored.Filled.ArrowBack, back, onBack)
+            }
         },
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
