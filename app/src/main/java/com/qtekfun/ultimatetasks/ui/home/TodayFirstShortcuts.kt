@@ -78,7 +78,9 @@ private fun Shortcut(
         onClick = onClick,
         shape = shape,
         color = MaterialTheme.colorScheme.segment,
+        border = sidebarBorder(TaskSource.Smart(kind), MaterialTheme.colorScheme.primary),
         modifier = modifier.heightIn(min = 72.dp).semantics { role = Role.Button }
+            .markedInSidebar(TaskSource.Smart(kind))
     ) {
         Column(
             Modifier.padding(horizontal = 8.dp, vertical = 12.dp),

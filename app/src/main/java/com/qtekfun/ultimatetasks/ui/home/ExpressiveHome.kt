@@ -4,6 +4,7 @@
 package com.qtekfun.ultimatetasks.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,9 +57,22 @@ private val shapes = mapOf(
     SmartList.COMPLETED to cookieShape(lobes = 8, depth = 0.06f)
 )
 
+/** Narrower than this, as in a slim sidebar, labels would not fit in the shapes. */
+private val MIN_GRID_WIDTH = 290.dp
+
+/** Room for the names of two lists side by side. */
+private val MIN_BLOCKS_WIDTH = 320.dp
+
 /** The smart lists of the Expressive style: one shape each, with its count (RF-16). */
 @Composable
 fun ShapeGrid(counts: SmartCounts, onOpen: (TaskSource) -> Unit) {
+    BoxWithConstraints {
+        if (maxWidth < MIN_GRID_WIDTH) SmartGrid(counts, onOpen) else Shapes(counts, onOpen)
+    }
+}
+
+@Composable
+private fun Shapes(counts: SmartCounts, onOpen: (TaskSource) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ShapeTile(SmartList.TODAY, counts.today, onOpen, Modifier.weight(1f))
@@ -80,12 +94,15 @@ private fun ShapeTile(
 ) {
     val tones = listTones(smartColor(kind))
     val main = kind == SmartList.TODAY
+    val source = TaskSource.Smart(kind)
     Surface(
-        onClick = { onOpen(TaskSource.Smart(kind)) },
+        onClick = { onOpen(source) },
         shape = shapes.getValue(kind),
         color = if (main) tones.accent else tones.container,
         contentColor = if (main) tones.onAccent else tones.onContainer,
+        border = sidebarBorder(source, tones.onContainer),
         modifier = modifier.aspectRatio(1f).semantics { role = Role.Button }
+            .markedInSidebar(source)
     ) {
         Column(
             verticalArrangement = Arrangement.Center,
@@ -107,11 +124,18 @@ private fun ShapeTile(
     }
 }
 
-/** The user's lists as blocks of their color, two to a row, in alternating shapes. */
+/** The user's lists as blocks of their color, two to a row if they fit, in alternating shapes. */
 @Composable
 fun ListBlocks(lists: List<ListSummary>, onOpen: (TaskSource) -> Unit) {
+    BoxWithConstraints {
+        ListBlocks(lists, if (maxWidth < MIN_BLOCKS_WIDTH) 1 else 2, onOpen)
+    }
+}
+
+@Composable
+private fun ListBlocks(lists: List<ListSummary>, columns: Int, onOpen: (TaskSource) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        lists.chunked(2).forEachIndexed { row, pair ->
+        lists.chunked(columns).forEachIndexed { row, pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEachIndexed { column, summary ->
                     val shape = if ((row + column) % 2 == 0) {
@@ -123,7 +147,7 @@ fun ListBlocks(lists: List<ListSummary>, onOpen: (TaskSource) -> Unit) {
                         onOpen(TaskSource.List(summary.list.href))
                     }
                 }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                if (pair.size < columns) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -132,12 +156,14 @@ fun ListBlocks(lists: List<ListSummary>, onOpen: (TaskSource) -> Unit) {
 @Composable
 private fun ListBlock(summary: ListSummary, shape: Shape, modifier: Modifier, onClick: () -> Unit) {
     val tones = listTones(ListColors.of(summary.list.color))
+    val source = TaskSource.List(summary.list.href)
     Surface(
         onClick = onClick,
         shape = shape,
         color = tones.container,
         contentColor = tones.onContainer,
-        modifier = modifier.semantics { role = Role.Button }
+        border = sidebarBorder(source, tones.onContainer),
+        modifier = modifier.semantics { role = Role.Button }.markedInSidebar(source)
     ) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 20.dp),
