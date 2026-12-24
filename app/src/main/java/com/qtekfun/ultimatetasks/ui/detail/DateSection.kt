@@ -14,7 +14,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -40,6 +39,7 @@ import com.qtekfun.ultimatetasks.domain.recurrence.RecurrenceRules
 import com.qtekfun.ultimatetasks.domain.task.DueEdits
 import com.qtekfun.ultimatetasks.domain.task.RepeatEdits
 import com.qtekfun.ultimatetasks.ui.components.LabelValue
+import com.qtekfun.ultimatetasks.ui.components.Segments
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -57,51 +57,56 @@ fun DateSection(task: TaskEntity, editable: Boolean, viewModel: TaskDetailViewMo
     val time = DueEdits.time(task)
     var pickDate by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
-    DetailCard {
-        SwitchRow(
-            label = stringResource(R.string.field_date),
-            value = date?.let { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).format(it) },
-            checked = date != null,
-            enabled = editable,
-            onChecked = { on ->
-                if (on) pickDate = true else viewModel.edit { DueEdits.withDate(it, null) }
-            }
-        )
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        SwitchRow(
-            label = stringResource(R.string.field_time),
-            value = time?.let { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(it) },
-            checked = time != null,
-            enabled = editable,
-            onChecked = { on ->
-                if (on) pickTime = true else viewModel.edit { DueEdits.withTime(it, null, today) }
-            }
-        )
-        if (time != null) {
-            HorizontalDivider(Modifier.padding(start = 16.dp))
-            ZoneRow(task, editable, zone) { id -> viewModel.edit { DueEdits.withZone(it, id) } }
+    Segments {
+        segment {
+            SwitchRow(
+                label = stringResource(R.string.field_date),
+                value = date?.let(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)::format),
+                checked = date != null,
+                enabled = editable,
+                onChecked = { on ->
+                    if (on) pickDate = true else viewModel.edit { DueEdits.withDate(it, null) }
+                }
+            )
         }
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        ReminderRow(
-            task.reminderBefore,
-            enabled = editable && date != null
-        ) { seconds -> viewModel.edit { it.copy(reminderBefore = seconds) } }
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        RepeatRow(task, editable, viewModel)
+        segment {
+            SwitchRow(
+                label = stringResource(R.string.field_time),
+                value = time?.let(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)::format),
+                checked = time != null,
+                enabled = editable,
+                onChecked = { on ->
+                    if (on) {
+                        pickTime = true
+                    } else {
+                        viewModel.edit { DueEdits.withTime(it, null, today) }
+                    }
+                }
+            )
+        }
+        if (time != null) {
+            segment("zone") {
+                ZoneRow(task, editable, zone) { id -> viewModel.edit { DueEdits.withZone(it, id) } }
+            }
+        }
+        segment("reminder") {
+            ReminderRow(task.reminderBefore, enabled = editable && date != null) { seconds ->
+                viewModel.edit { it.copy(reminderBefore = seconds) }
+            }
+        }
+        segment("repeat") {
+            RepeatRow(task, editable, viewModel)
+        }
+    }
+    val close = {
+        pickDate = false
+        pickTime = false
     }
     if (pickDate) {
-        DueDatePicker(
-            date,
-            onPick = { picked -> viewModel.edit { DueEdits.withDate(it, picked) } },
-            onDismiss = { pickDate = false }
-        )
+        DueDatePicker(date, { day -> viewModel.edit { DueEdits.withDate(it, day) } }, close)
     }
     if (pickTime) {
-        DueTimePicker(
-            time,
-            onPick = { picked -> viewModel.edit { DueEdits.withTime(it, picked, today) } },
-            onDismiss = { pickTime = false }
-        )
+        DueTimePicker(time, { at -> viewModel.edit { DueEdits.withTime(it, at, today) } }, close)
     }
 }
 

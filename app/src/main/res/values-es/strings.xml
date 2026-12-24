@@ -338,4 +338,10 @@
     <string name="local_network_allow">Permitir</string>
     <string name="local_network_open_settings">Abrir Ajustes</string>
     <string name="local_network_not_now">Ahora no</string>
+    <plurals name="tasks_left">
+        <item quantity="one">%d pendiente</item>
+        <item quantity="other">%d pendientes</item>
+        <item quantity="many">%d pendientes</item>
+    </plurals>
+    <string name="add_task">Añadir tarea</string>
 </resources>

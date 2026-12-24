@@ -5,34 +5,29 @@ package com.qtekfun.ultimatetasks.ui.detail
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,14 +48,8 @@ import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatetasks.R
 import com.qtekfun.ultimatetasks.data.local.entity.TaskEntity
 import com.qtekfun.ultimatetasks.ui.components.LabelValue
-
-/** A white rounded group of rows, as in iOS settings-like screens. */
-@Composable
-fun DetailCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface) {
-        Column(Modifier.fillMaxWidth(), content = content)
-    }
-}
+import com.qtekfun.ultimatetasks.ui.components.SegmentCard
+import com.qtekfun.ultimatetasks.ui.components.Segments
 
 @Composable
 private fun plainColors() = TextFieldDefaults.colors(
@@ -78,45 +67,49 @@ fun TextSection(task: TaskEntity, editable: Boolean, viewModel: TaskDetailViewMo
     var title by rememberSaveable(task.id) { mutableStateOf(task.summary) }
     var notes by rememberSaveable(task.id) { mutableStateOf(task.notes) }
     var url by rememberSaveable(task.id) { mutableStateOf(task.url.orEmpty()) }
-    DetailCard {
-        TextField(
-            value = title,
-            onValueChange = {
-                title = it
-                viewModel.setSummary(it)
-            },
-            enabled = editable,
-            placeholder = { Text(stringResource(R.string.field_title)) },
-            textStyle = MaterialTheme.typography.titleMedium,
-            colors = plainColors(),
-            modifier = Modifier.fillMaxWidth()
-        )
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        TextField(
-            value = notes,
-            onValueChange = {
-                notes = it
-                viewModel.setNotes(it)
-            },
-            enabled = editable,
-            placeholder = { Text(stringResource(R.string.field_notes)) },
-            colors = plainColors(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp)
-        )
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        TextField(
-            value = url,
-            onValueChange = {
-                url = it
-                viewModel.setUrl(it)
-            },
-            enabled = editable,
-            singleLine = true,
-            placeholder = { Text(stringResource(R.string.field_url)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-            colors = plainColors(),
-            modifier = Modifier.fillMaxWidth()
-        )
+    Segments {
+        segment {
+            TextField(
+                value = title,
+                onValueChange = {
+                    title = it
+                    viewModel.setSummary(it)
+                },
+                enabled = editable,
+                placeholder = { Text(stringResource(R.string.field_title)) },
+                textStyle = MaterialTheme.typography.titleLargeEmphasized,
+                colors = plainColors(),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        segment {
+            TextField(
+                value = notes,
+                onValueChange = {
+                    notes = it
+                    viewModel.setNotes(it)
+                },
+                enabled = editable,
+                placeholder = { Text(stringResource(R.string.field_notes)) },
+                colors = plainColors(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp)
+            )
+        }
+        segment {
+            TextField(
+                value = url,
+                onValueChange = {
+                    url = it
+                    viewModel.setUrl(it)
+                },
+                enabled = editable,
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.field_url)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                colors = plainColors(),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 
@@ -124,32 +117,40 @@ fun TextSection(task: TaskEntity, editable: Boolean, viewModel: TaskDetailViewMo
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DetailsSection(task: TaskEntity, editable: Boolean, viewModel: TaskDetailViewModel) {
-    DetailCard {
-        Text(stringResource(R.string.field_priority), Modifier.padding(start = 16.dp, top = 12.dp))
-        PriorityChoice(priorityGroup(task.priority), editable) { value ->
-            viewModel.edit { it.copy(priority = value) }
-        }
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        Text(stringResource(R.string.field_tags), Modifier.padding(start = 16.dp, top = 12.dp))
-        FlowRow(
-            Modifier.padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            task.tags.forEach { tag ->
-                InputChip(
-                    selected = false,
-                    onClick = { if (editable) viewModel.edit { it.copy(tags = it.tags - tag) } },
-                    label = { Text("#$tag") },
-                    enabled = editable,
-                    trailingIcon = {
-                        Icon(Icons.Default.Close, stringResource(R.string.remove_tag, tag))
-                    }
-                )
+    Segments {
+        segment {
+            Text(
+                stringResource(R.string.field_priority),
+                Modifier.padding(start = 16.dp, top = 12.dp)
+            )
+            PriorityChoice(priorityGroup(task.priority), editable) { value ->
+                viewModel.edit { it.copy(priority = value) }
             }
         }
-        if (editable) {
-            NewTag { tag ->
-                viewModel.edit { it.copy(tags = (it.tags + tag).distinct()) }
+        segment {
+            Text(stringResource(R.string.field_tags), Modifier.padding(start = 16.dp, top = 12.dp))
+            FlowRow(
+                Modifier.padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                task.tags.forEach { tag ->
+                    InputChip(
+                        selected = false,
+                        onClick = {
+                            if (editable) viewModel.edit { it.copy(tags = it.tags - tag) }
+                        },
+                        label = { Text("#$tag") },
+                        enabled = editable,
+                        trailingIcon = {
+                            Icon(Icons.Default.Close, stringResource(R.string.remove_tag, tag))
+                        }
+                    )
+                }
+            }
+            if (editable) {
+                NewTag { tag ->
+                    viewModel.edit { it.copy(tags = (it.tags + tag).distinct()) }
+                }
             }
         }
     }
@@ -194,7 +195,7 @@ private fun priorityGroup(priority: Int): Int = when (priority) {
 }
 
 /**
- * None, low, medium or high. Segmented as in iOS; with large fonts the four words do not fit
+ * None, low, medium or high. A connected group; with large fonts the four words do not fit
  * in a row, so they become chips that wrap.
  */
 @Composable
@@ -215,14 +216,26 @@ private fun PriorityChoice(selected: Int, editable: Boolean, onPick: (Int) -> Un
             }
         }
     } else {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(12.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+        ) {
             PRIORITIES.forEachIndexed { index, (value, label) ->
-                SegmentedButton(
-                    selected = selected == value,
-                    onClick = { onPick(value) },
+                ToggleButton(
+                    checked = selected == value,
+                    onCheckedChange = { onPick(value) },
                     enabled = editable,
-                    shape = SegmentedButtonDefaults.itemShape(index, PRIORITIES.size)
-                ) { Text(stringResource(label)) }
+                    shapes = when (index) {
+                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+
+                        PRIORITIES.lastIndex ->
+                            ButtonGroupDefaults.connectedTrailingButtonShapes()
+
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    },
+                    contentPadding = PaddingValues(horizontal = 4.dp),
+                    modifier = Modifier.weight(1f).semantics { role = Role.RadioButton }
+                ) { Text(stringResource(label), maxLines = 1) }
             }
         }
     }
@@ -235,7 +248,7 @@ private const val LARGE_FONT = 1.3f
 @Composable
 fun ListSection(state: TaskDetailState, viewModel: TaskDetailViewModel) {
     var open by remember { mutableStateOf(false) }
-    DetailCard {
+    SegmentCard {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 .clickable(enabled = state.editable, role = Role.DropdownList) { open = true }

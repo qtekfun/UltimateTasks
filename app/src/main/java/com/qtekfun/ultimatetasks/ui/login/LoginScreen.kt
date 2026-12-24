@@ -15,7 +15,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -62,7 +63,7 @@ fun LoginScreen(modifier: Modifier = Modifier, viewModel: LoginViewModel = viewM
         ) {
             Text(
                 stringResource(R.string.login_title),
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.headlineMediumEmphasized
             )
             OutlinedTextField(
                 value = state.server,
@@ -125,9 +126,10 @@ private fun LoginProgress(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Busy(@StringRes text: Int) {
-    CircularProgressIndicator()
+    LoadingIndicator()
     Text(
         text = stringResource(text),
         style = MaterialTheme.typography.bodyLarge,

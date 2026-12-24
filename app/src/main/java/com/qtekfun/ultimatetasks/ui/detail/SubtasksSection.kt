@@ -5,10 +5,10 @@ package com.qtekfun.ultimatetasks.ui.detail
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qtekfun.ultimatetasks.R
 import com.qtekfun.ultimatetasks.data.local.entity.TaskEntity
 import com.qtekfun.ultimatetasks.ui.components.RoundCheckbox
+import com.qtekfun.ultimatetasks.ui.components.Segments
 import com.qtekfun.ultimatetasks.ui.components.rememberCommitOnLeave
 import com.qtekfun.ultimatetasks.ui.theme.ListColors
 
@@ -37,26 +38,45 @@ fun SubtasksSection(task: TaskEntity, state: TaskDetailState, viewModel: TaskDet
     val children by viewModel.children.collectAsStateWithLifecycle()
     val color = ListColors.of(state.list?.color)
     if (children.isEmpty() && !state.editable) return
-    DetailCard {
-        Text(stringResource(R.string.field_subtasks), Modifier.padding(start = 16.dp, top = 12.dp))
-        children.forEach { child ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RoundCheckbox(
-                    checked = child.completed,
-                    color = color,
-                    description = stringResource(
-                        if (child.completed) R.string.task_mark_open else R.string.task_mark_done,
-                        child.summary
-                    ),
-                    onCheckedChange = { done: Boolean ->
-                        viewModel.actions.setChildCompleted(child, done)
-                    }.takeIf { state.editable }
-                )
-                Text(child.summary, Modifier.weight(1f))
-            }
-            HorizontalDivider(Modifier.padding(start = 48.dp))
+    Segments {
+        segment("title") {
+            Text(
+                stringResource(R.string.field_subtasks),
+                Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
+            )
         }
-        if (state.editable) NewSubtask { viewModel.actions.addSubtask(task, it) }
+        children.forEach { child ->
+            segment(child.id) { SubtaskRow(child, color, state.editable, viewModel) }
+        }
+        if (state.editable) {
+            segment("new") { NewSubtask { viewModel.actions.addSubtask(task, it) } }
+        }
+    }
+}
+
+@Composable
+private fun SubtaskRow(
+    child: TaskEntity,
+    color: Color,
+    editable: Boolean,
+    viewModel: TaskDetailViewModel
+) {
+    Row(
+        Modifier.heightIn(min = 56.dp).padding(start = 6.dp, end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RoundCheckbox(
+            checked = child.completed,
+            color = color,
+            description = stringResource(
+                if (child.completed) R.string.task_mark_open else R.string.task_mark_done,
+                child.summary
+            ),
+            onCheckedChange = { done: Boolean ->
+                viewModel.actions.setChildCompleted(child, done)
+            }.takeIf { editable }
+        )
+        Text(child.summary, Modifier.weight(1f))
     }
 }
 

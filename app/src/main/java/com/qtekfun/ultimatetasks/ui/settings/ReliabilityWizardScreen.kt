@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +28,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -37,7 +35,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatetasks.R
 import com.qtekfun.ultimatetasks.domain.reminders.PhoneMaker
-import com.qtekfun.ultimatetasks.ui.detail.DetailCard
+import com.qtekfun.ultimatetasks.ui.components.SegmentCard
+import com.qtekfun.ultimatetasks.ui.theme.screen
 
 /**
  * Makes reminders arrive on phones that stop apps in the background (RF-01): each step says why
@@ -48,7 +47,7 @@ fun ReliabilityWizardScreen(onDone: () -> Unit, viewModel: SettingsViewModel = v
     val context = LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val maker = PhoneMaker.of(Build.MANUFACTURER)
-    Scaffold(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) { padding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.screen) { padding ->
         Column(
             Modifier.padding(
                 padding
@@ -57,8 +56,7 @@ fun ReliabilityWizardScreen(onDone: () -> Unit, viewModel: SettingsViewModel = v
         ) {
             Text(
                 stringResource(R.string.wizard_title),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineLargeEmphasized,
                 modifier = Modifier.semantics { heading() }
             )
             Text(
@@ -66,7 +64,7 @@ fun ReliabilityWizardScreen(onDone: () -> Unit, viewModel: SettingsViewModel = v
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             WizardSteps(maker)
-            DetailCard {
+            SegmentCard {
                 val hint = if (maker == PhoneMaker.OTHER) {
                     R.string.settings_alarm_mode_hint
                 } else {
@@ -79,7 +77,7 @@ fun ReliabilityWizardScreen(onDone: () -> Unit, viewModel: SettingsViewModel = v
                     viewModel::setAlarmClock
                 )
             }
-            DetailCard { RobustModeSetting(settings.robustMode, viewModel::setRobustMode) }
+            SegmentCard { RobustModeSetting(settings.robustMode, viewModel::setRobustMode) }
             TestReminderButton()
             Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.wizard_done))
@@ -125,12 +123,12 @@ private fun WizardSteps(maker: PhoneMaker) {
             PhoneSettings.askUnusedAppsExemption(context)
         }
     }
-    DetailCard { MakerAdvice(maker) }
+    SegmentCard { MakerAdvice(maker) }
 }
 
 @Composable
 private fun WizardStep(title: Int, why: Int, done: Boolean, onFix: () -> Unit) {
-    DetailCard {
+    SegmentCard {
         StatusRow(stringResource(title), done, onFix)
         Text(
             stringResource(why),

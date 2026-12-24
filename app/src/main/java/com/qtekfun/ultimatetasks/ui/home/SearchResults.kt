@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
@@ -35,10 +35,12 @@ import com.qtekfun.ultimatetasks.domain.task.TaskRowItem
 import com.qtekfun.ultimatetasks.ui.list.TaskRow
 import com.qtekfun.ultimatetasks.ui.list.TaskRowActions
 import com.qtekfun.ultimatetasks.ui.theme.ListColors
+import com.qtekfun.ultimatetasks.ui.theme.SegmentTokens
+import com.qtekfun.ultimatetasks.ui.theme.segment
 
 /** The search bar at the top of the home screen, as in Apple Reminders (RF-12). */
 @Composable
-fun SearchBar(viewModel: HomeViewModel) {
+fun SearchBar(viewModel: HomeViewModel, modifier: Modifier = Modifier) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     TextField(
         value = query,
@@ -53,12 +55,14 @@ fun SearchBar(viewModel: HomeViewModel) {
                 }) { Icon(Icons.Default.Clear, stringResource(R.string.search_clear)) }
             }
         },
-        shape = RoundedCornerShape(12.dp),
+        shape = CircleShape,
         colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.segment,
+            unfocusedContainerColor = MaterialTheme.colorScheme.segment,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent
         ),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+        modifier = modifier
     )
 }
 
@@ -81,13 +85,15 @@ fun SearchResults(viewModel: HomeViewModel, onOpenTask: (Long) -> Unit) {
                 )
             }
         }
-        items(results, key = { it.id }) { task ->
+        itemsIndexed(results, key = { _, task -> task.id }) { index, task ->
             val list = lists[task.listHref]
             TaskRow(
                 row = TaskRowItem(task, depth = 0, children = 0),
                 color = ListColors.of(list?.color),
                 listName = list?.name,
-                actions = TaskRowActions(onCheckedChange = null, onClick = { onOpenTask(task.id) })
+                actions = TaskRowActions(onCheckedChange = null, onClick = { onOpenTask(task.id) }),
+                modifier = Modifier.padding(bottom = SegmentTokens.gap),
+                shape = SegmentTokens.shape(index, results.size)
             )
         }
         if (results.isEmpty()) {

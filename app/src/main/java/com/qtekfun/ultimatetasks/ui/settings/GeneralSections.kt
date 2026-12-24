@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,10 +31,10 @@ import com.qtekfun.ultimatetasks.data.settings.AppSettings
 import com.qtekfun.ultimatetasks.data.settings.SettingFlag
 import com.qtekfun.ultimatetasks.data.settings.SettingsRepository
 import com.qtekfun.ultimatetasks.data.settings.ThemeMode
+import com.qtekfun.ultimatetasks.ui.components.Segments
 import com.qtekfun.ultimatetasks.ui.detail.Choice
-import com.qtekfun.ultimatetasks.ui.detail.DetailCard
 
-/** Visible lists, the default list for new tasks and whether lists may be deleted (RF-08, RF-09, RF-14). */
+/** Visible lists, the default list and whether lists may be deleted (RF-08, RF-09, RF-14). */
 @Composable
 fun ListsSection(
     settings: AppSettings,
@@ -45,74 +44,82 @@ fun ListsSection(
 ) {
     val writable = lists.filter { it.writable }
     val default = writable.firstOrNull { it.href == settings.defaultList } ?: writable.firstOrNull()
-    DetailCard {
-        Row(
-            Modifier.fillMaxWidth().heightIn(
-                min = 56.dp
-            ).clickable(role = Role.Button, onClick = onVisibleLists).padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(stringResource(R.string.settings_visible_lists), Modifier.weight(1f))
-            Text(
-                "${lists.count {
-                    it.visible
-                }}/${lists.size}",
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+    Segments {
+        segment {
+            Row(
+                Modifier.fillMaxWidth().heightIn(
+                    min = 56.dp
+                ).clickable(role = Role.Button, onClick = onVisibleLists)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(stringResource(R.string.settings_visible_lists), Modifier.weight(1f))
+                Text(
+                    "${lists.count {
+                        it.visible
+                    }}/${lists.size}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            }
+        }
+        segment {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(stringResource(R.string.settings_default_list), Modifier.weight(1f))
+                Choice(default?.name ?: "—", writable, {
+                    it.name
+                }) { repository.setDefaultList(it.href) }
+            }
+        }
+        segment {
+            SwitchSetting(
+                stringResource(R.string.settings_allow_deleting_lists),
+                stringResource(R.string.settings_allow_deleting_lists_hint),
+                settings.allowDeletingLists,
+                { repository.setFlag(SettingFlag.ALLOW_DELETING_LISTS, it) }
             )
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
         }
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(stringResource(R.string.settings_default_list), Modifier.weight(1f))
-            Choice(default?.name ?: "—", writable, {
-                it.name
-            }) { repository.setDefaultList(it.href) }
-        }
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        SwitchSetting(
-            stringResource(R.string.settings_allow_deleting_lists),
-            stringResource(R.string.settings_allow_deleting_lists_hint),
-            settings.allowDeletingLists,
-            { repository.setFlag(SettingFlag.ALLOW_DELETING_LISTS, it) }
-        )
     }
 }
 
 /** Theme, pure black, wallpaper colors and language. */
 @Composable
 fun AppearanceSection(settings: AppSettings, repository: SettingsRepository) {
-    DetailCard {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(stringResource(R.string.settings_theme), Modifier.weight(1f))
-            Choice(themeName(settings.theme), ThemeMode.entries, {
-                themeName(it)
-            }, repository::setTheme)
+    Segments {
+        segment {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(stringResource(R.string.settings_theme), Modifier.weight(1f))
+                Choice(themeName(settings.theme), ThemeMode.entries, {
+                    themeName(it)
+                }, repository::setTheme)
+            }
         }
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        SwitchSetting(
-            stringResource(R.string.settings_amoled),
-            stringResource(R.string.settings_amoled_hint),
-            settings.amoled,
-            { repository.setFlag(SettingFlag.AMOLED, it) }
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            HorizontalDivider(Modifier.padding(start = 16.dp))
+        segment {
             SwitchSetting(
-                stringResource(R.string.settings_dynamic_color),
-                null,
-                settings.dynamicColor,
-                { repository.setFlag(SettingFlag.DYNAMIC_COLOR, it) }
+                stringResource(R.string.settings_amoled),
+                stringResource(R.string.settings_amoled_hint),
+                settings.amoled,
+                { repository.setFlag(SettingFlag.AMOLED, it) }
             )
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            segment {
+                SwitchSetting(
+                    stringResource(R.string.settings_dynamic_color),
+                    null,
+                    settings.dynamicColor,
+                    { repository.setFlag(SettingFlag.DYNAMIC_COLOR, it) }
+                )
+            }
+        }
         if (AppLanguages.supported) {
-            HorizontalDivider(Modifier.padding(start = 16.dp))
-            LanguageRow()
+            segment { LanguageRow() }
         }
     }
 }

@@ -3,11 +3,13 @@
 
 package com.qtekfun.ultimatetasks.ui.list
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -15,7 +17,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +24,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -36,6 +39,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -45,6 +49,9 @@ import com.qtekfun.ultimatetasks.domain.task.DueDates
 import com.qtekfun.ultimatetasks.domain.task.TaskRowItem
 import com.qtekfun.ultimatetasks.domain.task.priorityMarks
 import com.qtekfun.ultimatetasks.ui.components.RoundCheckbox
+import com.qtekfun.ultimatetasks.ui.theme.SegmentTokens
+import com.qtekfun.ultimatetasks.ui.theme.listTones
+import com.qtekfun.ultimatetasks.ui.theme.segment
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -60,6 +67,8 @@ fun TaskRow(
     color: Color,
     listName: String?,
     actions: TaskRowActions,
+    modifier: Modifier = Modifier,
+    shape: Shape = SegmentTokens.shape(0, 1),
     collapsed: Boolean = false
 ) {
     val task = row.task
@@ -67,12 +76,13 @@ fun TaskRow(
     val now = Instant.now()
     val due = task.due?.let { DueDates.info(it, task.dueZone, now, zone) }
     Row(
-        Modifier.fillMaxWidth().clickable(
-            role = Role.Button,
-            onClickLabel = stringResource(R.string.task_open_details),
-            onClick = actions.onClick
-        ).spokenAsOne(task, actions.onCheckedChange)
-            .padding(start = (row.depth * INDENT).dp, end = 16.dp),
+        modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(shape)
+            .background(MaterialTheme.colorScheme.segment).heightIn(min = 60.dp).clickable(
+                role = Role.Button,
+                onClickLabel = stringResource(R.string.task_open_details),
+                onClick = actions.onClick
+            ).spokenAsOne(task, actions.onCheckedChange)
+            .padding(start = (6 + row.depth * INDENT).dp, top = 6.dp, end = 16.dp, bottom = 6.dp),
         verticalAlignment = Alignment.Top
     ) {
         RoundCheckbox(
@@ -109,7 +119,6 @@ fun TaskRow(
         }
         RowEnd(row, actions, collapsed)
     }
-    HorizontalDivider(Modifier.padding(start = (48 + row.depth * INDENT).dp))
 }
 
 /**
@@ -152,6 +161,7 @@ private fun Title(task: TaskEntity, color: Color) {
     val spoken = level?.let {
         stringResource(R.string.task_priority_spoken, stringResource(it), task.summary)
     }
+    val accent = listTones(color).accent
     Text(
         modifier = if (spoken ==
             null
@@ -163,13 +173,15 @@ private fun Title(task: TaskEntity, color: Color) {
         text = buildAnnotatedString {
             val marks = priorityMarks(task.priority)
             if (marks.isNotEmpty()) {
-                withStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold)) {
+                withStyle(SpanStyle(color = accent, fontWeight = FontWeight.Bold)) {
                     append("$marks ")
                 }
             }
             append(task.summary)
         },
         style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.Medium,
+        textDecoration = TextDecoration.LineThrough.takeIf { task.completed },
         color = textColor(task.completed)
     )
 }

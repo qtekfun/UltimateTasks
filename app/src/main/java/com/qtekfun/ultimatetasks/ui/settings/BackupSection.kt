@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatetasks.R
+import com.qtekfun.ultimatetasks.ui.components.SegmentCard
 
 /** Shortest password accepted to seal sessions in a backup. */
 private const val MIN_PASSWORD = 8
@@ -50,9 +52,13 @@ fun BackupSection(viewModel: BackupViewModel = viewModel()) {
             password = null
         }
     val fileName = stringResource(R.string.backup_file_name)
-    Row(Modifier.padding(horizontal = 8.dp)) {
-        TextButton(onClick = { exporting = true }) { Text(stringResource(R.string.backup_export)) }
-        RestoreBackupButton(viewModel)
+    SegmentCard {
+        FlowRow(Modifier.padding(8.dp)) {
+            TextButton(onClick = {
+                exporting = true
+            }) { Text(stringResource(R.string.backup_export)) }
+            RestoreBackupButton(viewModel)
+        }
     }
     if (exporting) {
         ExportDialog(
