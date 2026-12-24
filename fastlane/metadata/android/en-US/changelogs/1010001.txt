@@ -1,0 +1,5 @@
+A new look, based on Material 3 Expressive:
+- Grouped rows, bolder titles, livelier motion, and list colors that stay readable in light and dark.
+- A "New task" field is always at the foot of each list. Enter adds the task and opens its details; + adds it and lets you type the next one.
+- On phones, details open in a sheet over the list.
+- Search is at the top of home.
