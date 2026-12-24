@@ -12,6 +12,7 @@ import com.qtekfun.ultimatetasks.data.local.inMemoryDatabase
 import com.qtekfun.ultimatetasks.data.local.model.SmartCounts
 import com.qtekfun.ultimatetasks.data.time.DayZone
 import com.qtekfun.ultimatetasks.data.time.LocalDay
+import com.qtekfun.ultimatetasks.domain.task.DayProgress
 import com.qtekfun.ultimatetasks.domain.task.SmartList
 import com.qtekfun.ultimatetasks.domain.task.TaskSource
 import com.qtekfun.ultimatetasks.sync.conflict.TaskField
@@ -23,7 +24,9 @@ import com.qtekfun.ultimatetasks.sync.queue.QueuedOperation
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -123,6 +126,57 @@ class TaskRepositoryTest {
         }
         repository.localDay().test {
             assertEquals(DayZone(today, ZoneOffset.UTC), awaitItem())
+        }
+    }
+
+    @Test
+    fun `progress counts what was completed today in visible lists, in the device's zone`() =
+        runTest {
+            val id = setUp()
+            val zone = ZoneId.of("Europe/Madrid")
+            val date = LocalDate.parse("2026-10-05")
+            day.value = DayZone(date, zone)
+            suspend fun done(uid: String, at: String, list: String = "/a/", gone: Boolean = false) =
+                db.taskDao().insert(
+                    TaskEntity(
+                        accountId = id,
+                        listHref = list,
+                        href = "$list$uid.ics",
+                        uid = uid,
+                        summary = uid,
+                        completed = true,
+                        completedAt = Instant.parse(at),
+                        deleted = gone
+                    )
+                )
+            // Madrid is two hours ahead of UTC here: the day runs from 22:00Z to 22:00Z.
+            done("first-minute", "2026-10-04T22:00:00Z")
+            done("last-minute", "2026-10-05T21:59:59Z", list = "/b/")
+            done("yesterday", "2026-10-04T21:59:59Z")
+            done("tomorrow", "2026-10-05T22:00:00Z")
+            done("hidden-done", "2026-10-05T10:00:00Z", list = "/hidden/")
+            done("deleted-done", "2026-10-05T10:00:00Z", gone = true)
+            repository.observeHome().test {
+                val home = awaitItem()
+                assertEquals(DayProgress(done = 2, pending = home.counts.today), home.progress)
+                day.value = DayZone(date.plusDays(1), zone)
+                assertEquals(1, awaitItem().progress.done)
+                // In UTC the 4th ends two hours later than in Madrid, so it holds one more.
+                day.value = DayZone(date.minusDays(1), ZoneOffset.UTC)
+                assertEquals(2, awaitItem().progress.done)
+            }
+        }
+
+    @Test
+    fun `completing one of today's tasks moves the progress forward`() = runTest {
+        val id = setUp()
+        repository.observeHome().test {
+            assertEquals(DayProgress(done = 0, pending = 2), awaitItem().progress)
+            repository.setCompleted(db.taskDao().byUid(id, "today").single(), true)
+            // Counts and completions refresh apart, so wait for the state that has both.
+            var progress = awaitItem().progress
+            while (progress != DayProgress(done = 1, pending = 1)) progress = awaitItem().progress
+            cancelAndIgnoreRemainingEvents()
         }
     }
 
