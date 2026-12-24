@@ -14,5 +14,8 @@ val ColorScheme.isDark: Boolean get() = surface.luminance() < DARK_LUMINANCE
 /** Behind the segments of a screen; pure black with AMOLED. */
 val ColorScheme.screen: Color get() = if (isDark) surface else surfaceContainer
 
+/** Behind the sidebar and around the cards of the other panes (RF-15). */
+val ColorScheme.sidebar: Color get() = if (isDark) surfaceContainerLow else surfaceContainerHigh
+
 /** The segments, one step brighter than [screen] in light and dark. */
 val ColorScheme.segment: Color get() = if (isDark) surfaceContainerHigh else surfaceBright
