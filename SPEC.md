@@ -39,6 +39,7 @@ App Android de tareas contra **Nextcloud** (CalDAV, componentes `VTODO`) con una
 - Debajo, **"Mis listas"**: cada lista con su icono en círculo de color, nombre y número de pendientes. Reordenables (RF-08).
 - Botones inferiores: **"Nueva tarea"** (en la lista por defecto o la abierta) y **"Añadir lista"**.
 - Solo cuentan las listas **visibles** (RF-09).
+- **Inicio configurable** (RF-16): la cuadrícula 2×2 es la opción por defecto; con «Hoy primero», las tareas de hoy se ven y se completan desde el inicio, con el progreso del día, y las otras tres vistas quedan en una fila debajo.
 
 ### RF-03 Vista de lista
 - Título grande con el color de la lista; tareas en orden manual.
@@ -130,6 +131,17 @@ Con el móvil conectado por adb:
 
 ### RF-15 Tablet y pantallas grandes
 - Diseño adaptativo de dos o tres paneles: listas a la izquierda, tareas en el centro y detalle a la derecha cuando cabe (como Recordatorios en iPad). Funciona en apaisado y en ventanas redimensionadas.
+
+### RF-16 Aspecto: Material 3 Expressive (v1.1)
+Dos ajustes independientes en Ajustes → Apariencia, incluidos en la copia de seguridad:
+- **Estilo**: solo cambia formas, tipografía, cabeceras y color; nunca funciones, gestos ni accesibilidad.
+  - **Sereno** (por defecto): la estructura de siempre con filas segmentadas, esquinas grandes, títulos con más peso y botones de acción visibles.
+  - **Expresivo**: las vistas inteligentes son formas grandes con el número dentro y cada lista tiñe su cabecera.
+- **Inicio**: **Cuadrícula** (por defecto) o **Hoy primero** (RF-02).
+  - El progreso de hoy cuenta, en las listas visibles, las tareas completadas hoy sobre esas más las pendientes de Hoy.
+- Igual en todos los estilos: barra «Nueva tarea» siempre visible al pie de una lista donde se puede escribir; el detalle es una hoja inferior en móvil y un panel en tablet.
+- En tablet y plegables (RF-15) cada estilo y cada inicio tiene su propia adaptación a dos y tres paneles; no es la pantalla de móvil estirada.
+- Los colores siguen saliendo del sistema (Material You), con claro, oscuro y negro AMOLED; los de cada lista se adaptan a tonos legibles sobre cada fondo.
 
 ## 4. Fuera de alcance (v1)
 - **Avisos por ubicación** (llegar/salir de un sitio).
