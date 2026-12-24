@@ -1,0 +1,5 @@
+Nuevo aspecto, basado en Material 3 Expressive:
+- Filas agrupadas, títulos más marcados, movimiento más vivo y colores de lista que se leen bien en claro y oscuro.
+- Campo «Nueva tarea» siempre al pie de cada lista. Intro la añade y abre su detalle; + la añade y deja escribir la siguiente.
+- En el móvil, el detalle se abre en una hoja sobre la lista.
+- La búsqueda está arriba en el inicio.
