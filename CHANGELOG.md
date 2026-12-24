@@ -9,12 +9,19 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.4] - 2026-12-24
+
+Phones on their side.
+
+### Fixed
+- A phone in landscape no longer splits into panes, which left no room for anything: it shows one screen at a time, as upright, with the four smart lists in a single row.
+
 ## [1.1.0-rc.3] - 2026-12-24
 
 A layout made for tablets and foldables.
 
 ### Added
-- On tablets, foldables and landscape, home is a sidebar that marks the open list, the list and task details are rounded panes sized to the window, and settings, sign-in and the other single screens keep a comfortable width.
+- On tablets and foldables, home is a sidebar that marks the open list, the list and task details are rounded panes sized to the window, and settings, sign-in and the other single screens keep a comfortable width.
 
 ### Fixed
 - With two panes and a task open, choosing another list now shows it.

@@ -67,20 +67,28 @@ private val MIN_BLOCKS_WIDTH = 320.dp
 @Composable
 fun ShapeGrid(counts: SmartCounts, onOpen: (TaskSource) -> Unit) {
     BoxWithConstraints {
-        if (maxWidth < MIN_GRID_WIDTH) SmartGrid(counts, onOpen) else Shapes(counts, onOpen)
+        val columns = smartColumns(maxWidth.value, LocalDensity.current.fontScale)
+        if (maxWidth < MIN_GRID_WIDTH) {
+            SmartGrid(counts, onOpen)
+        } else {
+            Shapes(counts, columns.coerceAtLeast(2), onOpen)
+        }
     }
 }
 
 @Composable
-private fun Shapes(counts: SmartCounts, onOpen: (TaskSource) -> Unit) {
+private fun Shapes(counts: SmartCounts, columns: Int, onOpen: (TaskSource) -> Unit) {
+    val tiles = listOf(
+        SmartList.TODAY to counts.today,
+        SmartList.SCHEDULED to counts.scheduled,
+        SmartList.ALL to counts.all,
+        SmartList.COMPLETED to null
+    )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ShapeTile(SmartList.TODAY, counts.today, onOpen, Modifier.weight(1f))
-            ShapeTile(SmartList.SCHEDULED, counts.scheduled, onOpen, Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ShapeTile(SmartList.ALL, counts.all, onOpen, Modifier.weight(1f))
-            ShapeTile(SmartList.COMPLETED, null, onOpen, Modifier.weight(1f))
+        tiles.chunked(columns).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (kind, count) -> ShapeTile(kind, count, onOpen, Modifier.weight(1f)) }
+            }
         }
     }
 }

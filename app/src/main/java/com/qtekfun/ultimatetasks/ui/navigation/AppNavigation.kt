@@ -46,9 +46,10 @@ fun AppNavigation(
     }
     val source = nav.opened
     val task = nav.task
-    val width = LocalWindowInfo.current.containerSize.width
-    val widthDp = with(LocalDensity.current) { width.toDp().value.toInt() }
-    val panes = Panes.forWidth(widthDp)
+    val window = LocalWindowInfo.current.containerSize
+    val widthDp = with(LocalDensity.current) { window.width.toDp().value.toInt() }
+    val heightDp = with(LocalDensity.current) { window.height.toDp().value.toInt() }
+    val panes = Panes.forWindow(widthDp, heightDp)
     val screen = Modifier.background(MaterialTheme.colorScheme.screen)
     when {
         nav.wizard -> CenteredContent(screen) {
@@ -78,17 +79,27 @@ fun AppNavigation(
         panes != Panes.ONE -> MultiPane(nav, panes, PaneWidths.forWidth(widthDp))
 
         else -> {
-            if (source != null) {
-                BackHandler { nav.closeList() }
-                TaskListScreen(source, onBack = nav::closeList, onOpenTask = {
-                    nav.task = it
-                }, startAdding = nav.adding, onAddingStarted = { nav.adding = false })
-            } else {
-                HomeScreen(homeActions(nav))
-            }
+            CenteredContent(screen) { OnePane(nav, source) }
             if (task != null) TaskDetailSheet(taskId = task, onDismiss = { nav.task = null })
         }
     }
+}
+
+/** The open list, or home; the task goes over it in a sheet. */
+@Composable
+private fun OnePane(nav: NavState, source: TaskSource?) {
+    if (source == null) {
+        HomeScreen(homeActions(nav))
+        return
+    }
+    BackHandler { nav.closeList() }
+    TaskListScreen(
+        source,
+        onBack = nav::closeList,
+        onOpenTask = { nav.task = it },
+        startAdding = nav.adding,
+        onAddingStarted = { nav.adding = false }
+    )
 }
 
 internal fun homeActions(nav: NavState) = HomeActions(
