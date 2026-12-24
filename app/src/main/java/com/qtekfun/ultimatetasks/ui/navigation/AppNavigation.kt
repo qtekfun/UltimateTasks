@@ -11,7 +11,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import com.qtekfun.ultimatetasks.data.settings.OnboardingPrefs
 import com.qtekfun.ultimatetasks.domain.task.TaskSource
-import com.qtekfun.ultimatetasks.ui.detail.TaskDetailScreen
+import com.qtekfun.ultimatetasks.ui.detail.TaskDetailSheet
 import com.qtekfun.ultimatetasks.ui.home.HomeActions
 import com.qtekfun.ultimatetasks.ui.home.HomeScreen
 import com.qtekfun.ultimatetasks.ui.list.TaskListScreen
@@ -64,19 +64,17 @@ fun AppNavigation(
 
         panes != Panes.ONE -> MultiPane(nav, panes)
 
-        task != null -> {
-            BackHandler { nav.task = null }
-            TaskDetailScreen(taskId = task, onBack = { nav.task = null })
+        else -> {
+            if (source != null) {
+                BackHandler { nav.closeList() }
+                TaskListScreen(source, onBack = nav::closeList, onOpenTask = {
+                    nav.task = it
+                }, startAdding = nav.adding)
+            } else {
+                HomeScreen(homeActions(nav))
+            }
+            if (task != null) TaskDetailSheet(taskId = task, onDismiss = { nav.task = null })
         }
-
-        source != null -> {
-            BackHandler { nav.closeList() }
-            TaskListScreen(source, onBack = nav::closeList, onOpenTask = {
-                nav.task = it
-            }, startAdding = nav.adding)
-        }
-
-        else -> HomeScreen(homeActions(nav))
     }
 }
 

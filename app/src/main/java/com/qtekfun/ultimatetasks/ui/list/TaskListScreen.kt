@@ -5,23 +5,18 @@ package com.qtekfun.ultimatetasks.ui.list
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -29,32 +24,22 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -64,16 +49,17 @@ import com.qtekfun.ultimatetasks.domain.task.GroupKey
 import com.qtekfun.ultimatetasks.domain.task.SmartList
 import com.qtekfun.ultimatetasks.domain.task.Subtasks
 import com.qtekfun.ultimatetasks.domain.task.TaskSource
-import com.qtekfun.ultimatetasks.ui.components.RoundCheckbox
-import com.qtekfun.ultimatetasks.ui.components.bottomBarInsets
-import com.qtekfun.ultimatetasks.ui.components.rememberCommitOnLeave
+import com.qtekfun.ultimatetasks.ui.components.BarButton
+import com.qtekfun.ultimatetasks.ui.components.ScreenTopBar
 import com.qtekfun.ultimatetasks.ui.lists.ListMenuItems
 import com.qtekfun.ultimatetasks.ui.lists.ListMessages
 import com.qtekfun.ultimatetasks.ui.lists.ListsViewModel
 import com.qtekfun.ultimatetasks.ui.theme.ListColors
+import com.qtekfun.ultimatetasks.ui.theme.SegmentTokens
+import com.qtekfun.ultimatetasks.ui.theme.listTones
+import com.qtekfun.ultimatetasks.ui.theme.screen
 
 /** One list, or a smart list, as in Apple Reminders (RF-03, RF-04). */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskListScreen(
     source: TaskSource,
@@ -88,55 +74,45 @@ fun TaskListScreen(
     val syncing by viewModel.syncing.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val color = colorOf(source, state.list?.color)
-    val adding = rememberSaveable { mutableStateOf(startAdding) }
     UndoSnackbar(state, snackbar, viewModel)
     ListMessages(lists, snackbar)
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {},
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                },
-                actions = {
-                    ListMenu(state, source, viewModel::toggleShowCompleted) { menu ->
-                        SortMenuItems(
-                            viewModel.ordering,
-                            writable = state.list?.writable == true,
-                            closeMenu = menu
-                        )
-                        state.list?.let {
-                            ListMenuItems(
-                                it,
-                                state.tasks.count { t ->
-                                    !t.completed
-                                },
-                                lists,
-                                menu,
-                                onBack
-                            )
-                        }
+            ScreenTopBar(title = "", onBack = onBack) {
+                ListMenu(state, source, viewModel::toggleShowCompleted) { menu ->
+                    SortMenuItems(
+                        viewModel.ordering,
+                        writable = state.list?.writable == true,
+                        closeMenu = menu
+                    )
+                    state.list?.let { list ->
+                        val open = state.tasks.count { !it.completed }
+                        ListMenuItems(list, open, lists, menu, onBack)
                     }
                 }
-            )
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (source is TaskSource.List &&
                 state.list?.writable == true
             ) {
-                NewTaskButton(color) { adding.value = true }
+                NewTaskBar(
+                    color,
+                    startAdding,
+                    onAdd = viewModel::add,
+                    onAddAndOpen = { viewModel.add(it, onOpenTask) }
+                )
             }
-        }
+        },
+        containerColor = MaterialTheme.colorScheme.screen
     ) { padding ->
         PullToRefreshBox(
             isRefreshing = syncing,
             onRefresh = viewModel::refresh,
             modifier = Modifier.padding(padding).fillMaxSize()
         ) {
-            TaskListContent(state, source, adding, viewModel, onOpenTask)
+            TaskListContent(state, source, viewModel, onOpenTask)
         }
     }
 }
@@ -169,18 +145,9 @@ private fun UndoSnackbar(
 }
 
 @Composable
-private fun NewTaskButton(color: Color, onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.bottomBarInsets().padding(8.dp)) {
-        Icon(Icons.Default.Add, contentDescription = null, tint = color)
-        Text(stringResource(R.string.new_task), color = color, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-@Composable
 private fun TaskListContent(
     state: TaskListState,
     source: TaskSource,
-    adding: MutableState<Boolean>,
     viewModel: TaskListViewModel,
     onOpenTask: (Long) -> Unit
 ) {
@@ -191,16 +158,17 @@ private fun TaskListContent(
     LazyColumn(
         Modifier.fillMaxSize().pointerInput(Unit) {
             detectTapGestures { focusManager.clearFocus() }
-        }
+        },
+        contentPadding = PaddingValues(bottom = 16.dp)
     ) {
-        item { ListTitle(titleOf(source, state.list?.name)) }
+        item { ListTitle(titleOf(source, state.list?.name), source, state, color) }
         state.groups.forEach { group ->
             if (group.key != GroupKey.None) {
                 item(key = "header:${group.key}") { GroupHeader(group.key, state) }
             }
             val rows = Subtasks.arrange(group.tasks, state.collapsed)
             val topLevel = rows.filter { it.depth == 0 }.map { it.task }
-            items(rows, key = { it.task.id }) { row ->
+            itemsIndexed(rows, key = { _, row -> row.task.id }) { index, row ->
                 val task = row.task
                 val list = state.lists[task.listHref]
                 TaskRow(
@@ -228,71 +196,13 @@ private fun TaskListContent(
                         }
                             .takeIf { reordering && row.depth == 0 }
                     ),
+                    modifier = Modifier.animateItem().padding(bottom = SegmentTokens.gap),
+                    shape = SegmentTokens.shape(index, rows.size),
                     collapsed = task.uid in state.collapsed
                 )
             }
         }
-        if (adding.value) {
-            item(key = "new") {
-                NewTaskRow(color, viewModel::add, { title ->
-                    adding.value = false
-                    viewModel.add(title, onOpenTask)
-                }, { adding.value = false })
-            }
-        }
-        if (state.tasks.isEmpty() && !adding.value) item { EmptyTasks() }
-    }
-}
-
-/**
- * Typing a title and pressing Enter adds it and opens its detail to fill in the rest; tapping
- * elsewhere only adds it and ends.
- */
-@Composable
-private fun NewTaskRow(
-    color: Color,
-    onAdd: (String) -> Unit,
-    onAddAndOpen: (String) -> Unit,
-    onDone: () -> Unit
-) {
-    var text by rememberSaveable { mutableStateOf("") }
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    // A tap elsewhere keeps what was typed, as Enter would, and ends adding.
-    val onLeave = rememberCommitOnLeave({ text }) {
-        if (text.isNotBlank()) onAdd(text)
-        text = ""
-        onDone()
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        RoundCheckbox(
-            checked = false,
-            color = color,
-            description = stringResource(R.string.new_task),
-            onCheckedChange = null
-        )
-        TextField(
-            value = text,
-            onValueChange = { text = it },
-            placeholder = { Text(stringResource(R.string.new_task)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            keyboardActions = KeyboardActions(onNext = {
-                if (text.isBlank()) {
-                    onDone()
-                } else {
-                    onAddAndOpen(text)
-                    text = ""
-                }
-            }),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent
-            ),
-            modifier = Modifier.weight(1f).focusRequester(focus).onFocusChanged(onLeave)
-        )
+        if (state.tasks.isEmpty()) item { EmptyTasks() }
     }
 }
 
@@ -305,9 +215,7 @@ private fun ListMenu(
 ) {
     if (source == TaskSource.Smart(SmartList.COMPLETED)) return
     var open by remember { mutableStateOf(false) }
-    IconButton(onClick = {
-        open = true
-    }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more_options)) }
+    BarButton(Icons.Default.MoreVert, stringResource(R.string.more_options)) { open = true }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
         DropdownMenuItem(
             text = {
@@ -335,15 +243,22 @@ private fun EmptyTasks() {
     }
 }
 
-/** The big title of the list, in a neutral color (requested). */
+/** The big title of the list, in a neutral color (requested), and how much is left in it. */
 @Composable
-private fun ListTitle(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.headlineLarge,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 8.dp).semantics {
-            heading()
+private fun ListTitle(title: String, source: TaskSource, state: TaskListState, color: Color) {
+    Column(Modifier.padding(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 20.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.displaySmallEmphasized,
+            modifier = Modifier.semantics { heading() }
+        )
+        if (source != TaskSource.Smart(SmartList.COMPLETED) && state.source == source) {
+            val open = state.tasks.count { !it.completed }
+            Text(
+                pluralStringResource(R.plurals.tasks_left, open, open),
+                style = MaterialTheme.typography.titleMedium,
+                color = listTones(color).accent
+            )
         }
-    )
+    }
 }

@@ -9,6 +9,15 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- A field to add tasks is always at the foot of each list. Enter adds the task and opens its details; the + button adds it and lets you type the next one.
+- Each list shows how many tasks are left.
+
+### Changed
+- New look, based on Material 3 Expressive: grouped rows, bolder titles, livelier motion and shapes, and list colors that adapt to stay readable in light and dark.
+- On phones, a task's details open in a sheet over the list. On tablets they stay in the side pane.
+- Home has the search field at the top and Today stands out from the other smart lists.
+
 ## [1.0.0-rc.7] - 2026-11-12
 
 Foldable and tablet fix.

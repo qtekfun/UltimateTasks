@@ -323,4 +323,9 @@
     <string name="local_network_allow">Allow</string>
     <string name="local_network_open_settings">Open Settings</string>
     <string name="local_network_not_now">Not now</string>
+    <plurals name="tasks_left">
+        <item quantity="one">%d task left</item>
+        <item quantity="other">%d tasks left</item>
+    </plurals>
+    <string name="add_task">Add task</string>
 </resources>

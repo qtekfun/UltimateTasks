@@ -45,7 +45,7 @@ App Android de tareas contra **Nextcloud** (CalDAV, componentes `VTODO`) con una
 - Título grande con el color de la lista; tareas en orden manual.
 - Cada tarea: **checkbox redondo** (borde del color de la lista; relleno al completar), título, descripción (2 líneas máx.), y debajo la fecha/hora programada (en rojo si está vencida), icono de repetición si es recurrente, prioridad como `!`/`!!`/`!!!` antes del título, etiquetas como `#etiqueta`.
 - Subtareas indentadas bajo su padre, plegables.
-- **Añadir en línea**: tocar el hueco bajo la última tarea crea una nueva y abre el teclado; Intro crea otra a continuación (como Apple).
+- **Añadir tareas**: campo «Nueva tarea» siempre visible al pie de las listas con escritura. Intro la crea y abre su detalle; el botón + la crea y deja seguir escribiendo; tocar fuera conserva lo escrito.
 - Deslizar: completar / posponer / borrar (con deshacer).
 - Menú de la lista: "Mostrar/ocultar completadas", editar lista, ordenar (manual, fecha, prioridad, título).
 

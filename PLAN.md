@@ -74,8 +74,8 @@ Móviles que matan las apps en segundo plano (ColorOS, MIUI, OriginOS, MagicOS).
 
 ## Fase 6 — Material 3 Expressive (v1.1)
 Aspecto según RF-16. Cada tarea se publica como versión candidata para probarla en el móvil.
-- [ ] **T35 Base Expressive**: Material 3 1.5, tema Expressive (movimiento, formas, tipografía) y componentes comunes (filas segmentadas, tonos de los colores de lista, checkbox que cambia de forma).
-- [ ] **T36 Estilo Sereno** en todas las pantallas: inicio, listas con barra «Nueva tarea», detalle en hoja inferior, ajustes, login y asistente.
+- [x] **T35 Base Expressive**: Material 3 1.5, tema Expressive (movimiento, formas, tipografía) y componentes comunes (filas segmentadas, tonos de los colores de lista, checkbox que cambia de forma).
+- [x] **T36 Estilo Sereno** en todas las pantallas: inicio, listas con barra «Nueva tarea», detalle en hoja inferior, ajustes, login y asistente.
 - [ ] **T37 Inicio «Hoy primero»**: progreso del día en domain, pantalla y ajuste «Inicio» (con copia de seguridad).
 - [ ] **T38 Estilo Expresivo**: formas grandes, cabeceras teñidas y ajuste «Estilo» (con copia de seguridad).
 - [ ] **T39 Formato tablet**: los dos estilos y los dos inicios adaptados a dos y tres paneles (RF-15), en vertical, apaisado y plegables: anchos, cuadrícula y formas en el panel lateral, panel de detalle y barra «Nueva tarea»; capturas de tablet.

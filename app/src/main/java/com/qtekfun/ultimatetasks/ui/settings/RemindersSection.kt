@@ -3,19 +3,12 @@
 
 package com.qtekfun.ultimatetasks.ui.settings
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
-import android.os.PowerManager
-import android.provider.Settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -32,15 +25,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.qtekfun.ultimatetasks.R
 import com.qtekfun.ultimatetasks.data.settings.AppSettings
 import com.qtekfun.ultimatetasks.domain.reminders.PhoneMaker
+import com.qtekfun.ultimatetasks.ui.components.Segments
 import com.qtekfun.ultimatetasks.ui.detail.Choice
-import com.qtekfun.ultimatetasks.ui.detail.DetailCard
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -59,44 +50,53 @@ fun RemindersSection(settings: AppSettings, viewModel: SettingsViewModel, onWiza
     val exempt = remember(refresh) { ReminderPermissions.batteryExempt(context) }
     val unused = remember(refresh) { ReminderPermissions.unusedAppsExempt(context) }
     val askNotifications = rememberNotificationRequest { refresh++ }
-    DetailCard {
-        StatusRow(stringResource(R.string.settings_notifications), notifications, askNotifications)
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        StatusRow(stringResource(R.string.settings_battery), exempt) {
-            ReminderPermissions.askBatteryExemption(context)
+    Segments {
+        segment {
+            StatusRow(
+                stringResource(R.string.settings_notifications),
+                notifications,
+                askNotifications
+            )
+        }
+        segment {
+            StatusRow(stringResource(R.string.settings_battery), exempt) {
+                ReminderPermissions.askBatteryExemption(context)
+            }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            HorizontalDivider(Modifier.padding(start = 16.dp))
-            UnusedAppsRow(unused)
+            segment { UnusedAppsRow(unused) }
         }
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        SwitchSetting(
-            stringResource(R.string.settings_alarm_mode),
-            stringResource(R.string.settings_alarm_mode_hint),
-            settings.alarmClock,
-            viewModel::setAlarmClock
-        )
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        RobustModeSetting(settings.robustMode, viewModel::setRobustMode)
-        ReminderTimes(settings, viewModel)
+        segment {
+            SwitchSetting(
+                stringResource(R.string.settings_alarm_mode),
+                stringResource(R.string.settings_alarm_mode_hint),
+                settings.alarmClock,
+                viewModel::setAlarmClock
+            )
+        }
+        segment {
+            RobustModeSetting(settings.robustMode, viewModel::setRobustMode)
+        }
+        segment { AllDayHour(settings, viewModel) }
+        segment { MissedWindow(settings, viewModel) }
         val maker = PhoneMaker.of(Build.MANUFACTURER)
         if (maker != PhoneMaker.OTHER) {
-            HorizontalDivider(Modifier.padding(start = 16.dp))
-            MakerAdvice(maker)
+            segment { MakerAdvice(maker) }
         }
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        TextButton(onClick = onWizard, modifier = Modifier.padding(horizontal = 8.dp)) {
-            Text(stringResource(R.string.settings_wizard))
+        segment {
+            TextButton(onClick = onWizard, modifier = Modifier.padding(horizontal = 8.dp)) {
+                Text(stringResource(R.string.settings_wizard))
+            }
         }
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        TestReminderButton(Modifier.padding(16.dp))
+        segment {
+            TestReminderButton(Modifier.padding(16.dp))
+        }
     }
 }
 
-/** When all-day tasks remind, and how far back missed reminders come back (T32). */
+/** When all-day tasks remind. */
 @Composable
-private fun ReminderTimes(settings: AppSettings, viewModel: SettingsViewModel) {
-    HorizontalDivider(Modifier.padding(start = 16.dp))
+private fun AllDayHour(settings: AppSettings, viewModel: SettingsViewModel) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -106,7 +106,11 @@ private fun ReminderTimes(settings: AppSettings, viewModel: SettingsViewModel) {
             hourLabel(it)
         }, viewModel::setAllDayHour)
     }
-    HorizontalDivider(Modifier.padding(start = 16.dp))
+}
+
+/** How far back missed reminders come back (T32). */
+@Composable
+private fun MissedWindow(settings: AppSettings, viewModel: SettingsViewModel) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically

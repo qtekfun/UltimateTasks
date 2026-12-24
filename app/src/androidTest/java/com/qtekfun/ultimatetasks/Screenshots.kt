@@ -5,16 +5,14 @@ package com.qtekfun.ultimatetasks
 
 import android.content.Context
 import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.qtekfun.ultimatetasks.data.local.UltimateTasksDatabase
 import com.qtekfun.ultimatetasks.data.local.entity.AccountEntity
 import com.qtekfun.ultimatetasks.data.local.entity.TaskEntity
@@ -62,7 +60,7 @@ class Screenshots {
 
     @Before
     fun setUp() {
-        val arguments = androidx.test.platform.app.InstrumentationRegistry.getArguments()
+        val arguments = InstrumentationRegistry.getArguments()
         assumeTrue(arguments.getString("screenshots") == "true")
         hilt.inject()
         val preferences = context.getSharedPreferences(UI_TEST_SETTINGS, Context.MODE_PRIVATE)
@@ -103,7 +101,8 @@ class Screenshots {
     private fun save(name: String) {
         val folder = File(context.filesDir, "screenshots").apply { mkdirs() }
         File(folder, "$name.png").outputStream().use {
-            compose.onRoot().captureToImage().asAndroidBitmap()
+            // The whole screen: the detail sheet is a window of its own.
+            InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
                 .compress(Bitmap.CompressFormat.PNG, QUALITY, it)
         }
     }
