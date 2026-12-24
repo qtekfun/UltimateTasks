@@ -344,4 +344,11 @@
         <item quantity="many">%d pendientes</item>
     </plurals>
     <string name="add_task">Añadir tarea</string>
+    <plurals name="today_progress">
+        <item quantity="one">%1$d de %2$d hecha</item>
+        <item quantity="other">%1$d de %2$d hechas</item>
+        <item quantity="many">%1$d de %2$d hechas</item>
+    </plurals>
+    <string name="today_all_done">Todo hecho por hoy</string>
+    <string name="today_nothing">Nada pendiente para hoy</string>
 </resources>

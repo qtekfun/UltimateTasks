@@ -79,12 +79,18 @@ import com.qtekfun.ultimatetasks.ui.theme.ListIcons
 import com.qtekfun.ultimatetasks.ui.theme.listTones
 import com.qtekfun.ultimatetasks.ui.theme.screen
 
-/** The home screen of Apple Reminders (RF-02): four smart lists in color, then "My lists". */
+/**
+ * The home screen (RF-02). By default, as in Apple Reminders: four smart lists in color, then
+ * "My lists". With [todayFirst] (RF-16), today's tasks and their progress, [done] of [total].
+ */
 @Composable
 fun HomeScreen(
     actions: HomeActions,
     viewModel: HomeViewModel = viewModel(),
-    lists: ListsViewModel = viewModel()
+    lists: ListsViewModel = viewModel(),
+    todayFirst: Boolean = false,
+    done: Int = 0,
+    total: Int = 0
 ) {
     val home by viewModel.home.collectAsStateWithLifecycle()
     val syncing by viewModel.syncing.collectAsStateWithLifecycle()
@@ -117,7 +123,12 @@ fun HomeScreen(
                     onRefresh = viewModel::refresh,
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    HomeContent(home, actions.onOpen)
+                    // The only place where the two home layouts part.
+                    if (todayFirst) {
+                        TodayFirstRoute(home, done, total, actions, snackbar)
+                    } else {
+                        HomeContent(home, actions.onOpen)
+                    }
                 }
             } else {
                 SearchResults(viewModel, actions.onOpenTask)
@@ -144,21 +155,22 @@ private fun HomeContent(data: HomeData?, onOpen: (TaskSource) -> Unit) {
         contentPadding = PaddingValues(16.dp)
     ) {
         item { SmartGrid(data?.counts ?: SmartCounts(0, 0, 0, 0), onOpen) }
-        item {
-            Text(
-                stringResource(R.string.my_lists),
-                style = MaterialTheme.typography.headlineSmallEmphasized,
-                modifier = Modifier.padding(top = 8.dp, start = 4.dp).semantics {
-                    heading()
-                }
-            )
-        }
+        item { MyListsTitle() }
         item { ListRows(data, onOpen) }
     }
 }
 
 @Composable
-private fun ListRows(data: HomeData?, onOpen: (TaskSource) -> Unit) {
+internal fun MyListsTitle() {
+    Text(
+        stringResource(R.string.my_lists),
+        style = MaterialTheme.typography.headlineSmallEmphasized,
+        modifier = Modifier.padding(top = 8.dp, start = 4.dp).semantics { heading() }
+    )
+}
+
+@Composable
+internal fun ListRows(data: HomeData?, onOpen: (TaskSource) -> Unit) {
     val lists = data?.lists.orEmpty()
     if (lists.isEmpty()) {
         SegmentCard {
