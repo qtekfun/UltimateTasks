@@ -28,13 +28,20 @@ const val COOKIE_DEPTH = 0.065f
 
 /**
  * A circle with [lobes] soft waves around [center]. With [depth] 0 it is a plain circle, so
- * animating the depth turns one into the other.
+ * animating the depth turns one into the other. A wave points up unless it is [turned].
  */
-fun cookiePath(center: Offset, radius: Float, lobes: Int, depth: Float): Path {
+fun cookiePath(
+    center: Offset,
+    radius: Float,
+    lobes: Int,
+    depth: Float,
+    turned: Boolean = false
+): Path {
     val steps = lobes * STEPS_PER_LOBE
+    val phase = if (turned) PI else 0.0
     val points = List(steps) { step ->
         val angle = 2 * PI * step / steps
-        val reach = radius * (1 + depth * cos(lobes * angle).toFloat()) / (1 + depth)
+        val reach = radius * (1 + depth * cos(lobes * angle + phase).toFloat()) / (1 + depth)
         // The first lobe points up, so the shape is symmetrical.
         Offset(center.x + reach * sin(angle).toFloat(), center.y - reach * cos(angle).toFloat())
     }
@@ -49,10 +56,11 @@ fun cookiePath(center: Offset, radius: Float, lobes: Int, depth: Float): Path {
     }
 }
 
-fun cookieShape(lobes: Int, depth: Float = COOKIE_DEPTH): Shape = GenericShape { size, _ ->
-    val center = Offset(size.width / 2, size.height / 2)
-    addPath(cookiePath(center, size.minDimension / 2, lobes, depth))
-}
+fun cookieShape(lobes: Int, depth: Float = COOKIE_DEPTH, turned: Boolean = false): Shape =
+    GenericShape { size, _ ->
+        val center = Offset(size.width / 2, size.height / 2)
+        addPath(cookiePath(center, size.minDimension / 2, lobes, depth, turned))
+    }
 
 private val BadgeShape = cookieShape(BADGE_LOBES)
 

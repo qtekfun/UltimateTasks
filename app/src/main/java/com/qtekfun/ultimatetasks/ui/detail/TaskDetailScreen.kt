@@ -7,7 +7,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -134,7 +133,7 @@ private fun TaskFields(state: TaskDetailState, viewModel: TaskDetailViewModel, m
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         ConflictCards(task, viewModel)
-        TextSection(task, state.editable, viewModel)
+        TextSection(task, state.editable, state.list?.color, viewModel)
         DateSection(task, state.editable, viewModel)
         DetailsSection(task, state.editable, viewModel)
         SubtasksSection(task, state, viewModel)

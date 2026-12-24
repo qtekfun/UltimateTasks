@@ -76,6 +76,7 @@ import com.qtekfun.ultimatetasks.ui.lists.ListMessages
 import com.qtekfun.ultimatetasks.ui.lists.ListsViewModel
 import com.qtekfun.ultimatetasks.ui.theme.ListColors
 import com.qtekfun.ultimatetasks.ui.theme.ListIcons
+import com.qtekfun.ultimatetasks.ui.theme.expressiveStyle
 import com.qtekfun.ultimatetasks.ui.theme.listTones
 import com.qtekfun.ultimatetasks.ui.theme.screen
 
@@ -138,12 +139,16 @@ fun HomeScreen(
 
 @Composable
 private fun HomeContent(data: HomeData?, onOpen: (TaskSource) -> Unit) {
+    val shapes = expressiveStyle && shapesFit()
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(16.dp)
     ) {
-        item { SmartGrid(data?.counts ?: SmartCounts(0, 0, 0, 0), onOpen) }
+        item {
+            val counts = data?.counts ?: SmartCounts(0, 0, 0, 0)
+            if (shapes) ShapeGrid(counts, onOpen) else SmartGrid(counts, onOpen)
+        }
         item {
             Text(
                 stringResource(R.string.my_lists),
@@ -153,7 +158,10 @@ private fun HomeContent(data: HomeData?, onOpen: (TaskSource) -> Unit) {
                 }
             )
         }
-        item { ListRows(data, onOpen) }
+        item {
+            val lists = data?.lists.orEmpty()
+            if (shapes && lists.isNotEmpty()) ListBlocks(lists, onOpen) else ListRows(data, onOpen)
+        }
     }
 }
 

@@ -17,6 +17,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -29,7 +30,12 @@ import com.qtekfun.ultimatetasks.ui.theme.segment
 /** The top bar of every screen but home: back, a title (it may be empty) and the actions. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ScreenTopBar(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
+fun ScreenTopBar(
+    title: String,
+    onBack: () -> Unit,
+    color: Color = MaterialTheme.colorScheme.screen,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
     TopAppBar(
         title = {
             if (title.isNotEmpty()) {
@@ -45,7 +51,8 @@ fun ScreenTopBar(title: String, onBack: () -> Unit, actions: @Composable RowScop
         },
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.screen
+            containerColor = color,
+            scrolledContainerColor = color
         )
     )
 }

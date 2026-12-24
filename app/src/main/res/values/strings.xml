@@ -328,4 +328,10 @@
         <item quantity="other">%d tasks left</item>
     </plurals>
     <string name="add_task">Add task</string>
+    <string name="settings_style">Style</string>
+    <string name="style_serene">Serene</string>
+    <string name="style_expressive">Expressive</string>
+    <string name="settings_home">Home</string>
+    <string name="home_grid">Smart lists</string>
+    <string name="home_today_first">Today first</string>
 </resources>
