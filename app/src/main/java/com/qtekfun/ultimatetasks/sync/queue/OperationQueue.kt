@@ -39,8 +39,6 @@ class OperationQueue @Inject constructor(
         val waiting = dao.forTask(accountId, taskId)
         val unsentCreate = waiting.any { it.type == OperationType.CREATE && it.neverSent() }
         when (operation) {
-            QueuedOperation.CreateTask -> insert(accountId, taskId, operation)
-
             QueuedOperation.UpdateTask -> if (!unsentCreate &&
                 waiting.none { it.neverSent(OperationType.UPDATE) }
             ) {
@@ -60,6 +58,9 @@ class OperationQueue @Inject constructor(
                 dao.delete(waiting.filter { it.neverSent() || it.failed }.map { it.id })
                 if (!unsentCreate) insert(accountId, taskId, operation)
             }
+
+            // A create.
+            else -> insert(accountId, taskId, operation)
         }
         return !(operation is QueuedOperation.DeleteTask && unsentCreate)
     }
@@ -109,22 +110,16 @@ class OperationQueue @Inject constructor(
             } ?: break
             val outcome = run(next, executor)
             result = result.plus(outcome)
-            when (outcome) {
-                ExecutionResult.Done -> dao.delete(next.id)
-
-                is ExecutionResult.Retry -> {
-                    retryDao.recordFailure(
-                        next.id,
-                        now.plus(backoff.delay(next.attempts)),
-                        outcome.reason
-                    )
-                    blocked += next.taskId
-                }
-
-                is ExecutionResult.Failed -> {
+            if (outcome is ExecutionResult.NotDone) {
+                blocked += next.taskId
+                if (outcome is ExecutionResult.Retry) {
+                    val retryAt = now.plus(backoff.delay(next.attempts))
+                    retryDao.recordFailure(next.id, retryAt, outcome.reason)
+                } else {
                     retryDao.markFailed(next.id, outcome.reason)
-                    blocked += next.taskId
                 }
+            } else {
+                dao.delete(next.id)
             }
         }
         return result
@@ -176,6 +171,6 @@ data class ProcessResult(val done: Int = 0, val retried: Int = 0, val failed: In
     fun plus(outcome: ExecutionResult) = when (outcome) {
         ExecutionResult.Done -> copy(done = done + 1)
         is ExecutionResult.Retry -> copy(retried = retried + 1)
-        is ExecutionResult.Failed -> copy(failed = failed + 1)
+        else -> copy(failed = failed + 1)
     }
 }

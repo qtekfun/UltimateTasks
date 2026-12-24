@@ -36,7 +36,7 @@ class SystemLocalDay @Inject constructor(
     private val clock: Clock
 ) : LocalDay {
     override val changes: Flow<DayZone> = callbackFlow {
-        val send = {
+        fun send() {
             val zone = ZoneId.systemDefault()
             trySend(DayZone(LocalDate.now(clock.withZone(zone)), zone))
         }
