@@ -334,4 +334,10 @@
     <string name="settings_home">Home</string>
     <string name="home_grid">Smart lists</string>
     <string name="home_today_first">Today first</string>
+    <plurals name="today_progress">
+        <item quantity="one">%1$d of %2$d done</item>
+        <item quantity="other">%1$d of %2$d done</item>
+    </plurals>
+    <string name="today_all_done">All done for today</string>
+    <string name="today_nothing">Nothing due today</string>
 </resources>

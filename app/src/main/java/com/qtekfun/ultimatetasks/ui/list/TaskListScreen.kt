@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatetasks.R
-import com.qtekfun.ultimatetasks.domain.recurrence.RepeatingTasks
 import com.qtekfun.ultimatetasks.domain.task.GroupKey
 import com.qtekfun.ultimatetasks.domain.task.SmartList
 import com.qtekfun.ultimatetasks.domain.task.Subtasks
@@ -119,11 +118,7 @@ fun TaskListScreen(
 
 /** "Completed · Undo" after checking a task (RF-04). */
 @Composable
-private fun UndoSnackbar(
-    state: TaskListState,
-    snackbar: SnackbarHostState,
-    viewModel: TaskListViewModel
-) {
+fun UndoSnackbar(state: TaskListState, snackbar: SnackbarHostState, viewModel: TaskListViewModel) {
     val completedText = stringResource(R.string.task_completed)
     val undoText = stringResource(R.string.undo)
     LaunchedEffect(state.lastCompleted) {
@@ -184,12 +179,7 @@ private fun TaskListContent(
                             group.key !is GroupKey.InList
                     },
                     actions = TaskRowActions(
-                        // Repeating rules the app cannot follow are left to other clients.
-                        onCheckedChange = { done: Boolean -> viewModel.setCompleted(task, done) }
-                            .takeIf {
-                                list?.writable == true &&
-                                    RepeatingTasks.understood(task.recurrence)
-                            },
+                        onCheckedChange = checkAction(task, list, viewModel::setCompleted),
                         onClick = { onOpenTask(task.id) },
                         onToggleChildren = { viewModel.toggleCollapsed(task.uid) }.takeIf {
                             row.children >

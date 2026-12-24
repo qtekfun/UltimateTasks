@@ -350,4 +350,11 @@
     <string name="settings_home">Inicio</string>
     <string name="home_grid">Cuadrícula</string>
     <string name="home_today_first">Hoy primero</string>
+    <plurals name="today_progress">
+        <item quantity="one">%1$d de %2$d hecha</item>
+        <item quantity="other">%1$d de %2$d hechas</item>
+        <item quantity="many">%1$d de %2$d hechas</item>
+    </plurals>
+    <string name="today_all_done">Todo hecho por hoy</string>
+    <string name="today_nothing">Nada pendiente para hoy</string>
 </resources>

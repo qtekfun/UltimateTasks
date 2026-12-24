@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatetasks.R
 import com.qtekfun.ultimatetasks.data.local.model.SmartCounts
+import com.qtekfun.ultimatetasks.data.settings.HomeLayout
 import com.qtekfun.ultimatetasks.data.task.HomeData
 import com.qtekfun.ultimatetasks.data.task.ListSummary
 import com.qtekfun.ultimatetasks.domain.task.TaskSource
@@ -80,7 +81,10 @@ import com.qtekfun.ultimatetasks.ui.theme.expressiveStyle
 import com.qtekfun.ultimatetasks.ui.theme.listTones
 import com.qtekfun.ultimatetasks.ui.theme.screen
 
-/** The home screen of Apple Reminders (RF-02): four smart lists in color, then "My lists". */
+/**
+ * The home screen (RF-02). By default, as in Apple Reminders: four smart lists in color, then
+ * "My lists". With "Today first" chosen in Settings (RF-16), today's tasks and their progress.
+ */
 @Composable
 fun HomeScreen(
     actions: HomeActions,
@@ -118,7 +122,12 @@ fun HomeScreen(
                     onRefresh = viewModel::refresh,
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    HomeContent(home, actions.onOpen)
+                    // The only place where the two home layouts part.
+                    if (settings.homeLayout == HomeLayout.TODAY_FIRST) {
+                        TodayFirstRoute(home, actions, snackbar)
+                    } else {
+                        HomeContent(home, actions.onOpen)
+                    }
                 }
             } else {
                 SearchResults(viewModel, actions.onOpenTask)
@@ -139,7 +148,6 @@ fun HomeScreen(
 
 @Composable
 private fun HomeContent(data: HomeData?, onOpen: (TaskSource) -> Unit) {
-    val shapes = expressiveStyle && shapesFit()
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -147,21 +155,34 @@ private fun HomeContent(data: HomeData?, onOpen: (TaskSource) -> Unit) {
     ) {
         item {
             val counts = data?.counts ?: SmartCounts(0, 0, 0, 0)
-            if (shapes) ShapeGrid(counts, onOpen) else SmartGrid(counts, onOpen)
+            if (expressiveStyle && shapesFit()) {
+                ShapeGrid(counts, onOpen)
+            } else {
+                SmartGrid(counts, onOpen)
+            }
         }
-        item {
-            Text(
-                stringResource(R.string.my_lists),
-                style = MaterialTheme.typography.headlineSmallEmphasized,
-                modifier = Modifier.padding(top = 8.dp, start = 4.dp).semantics {
-                    heading()
-                }
-            )
-        }
-        item {
-            val lists = data?.lists.orEmpty()
-            if (shapes && lists.isNotEmpty()) ListBlocks(lists, onOpen) else ListRows(data, onOpen)
-        }
+        item { MyListsTitle() }
+        item { MyLists(data, onOpen) }
+    }
+}
+
+@Composable
+internal fun MyListsTitle() {
+    Text(
+        stringResource(R.string.my_lists),
+        style = MaterialTheme.typography.headlineSmallEmphasized,
+        modifier = Modifier.padding(top = 8.dp, start = 4.dp).semantics { heading() }
+    )
+}
+
+/** The user's lists, as the chosen style shows them. */
+@Composable
+internal fun MyLists(data: HomeData?, onOpen: (TaskSource) -> Unit) {
+    val lists = data?.lists.orEmpty()
+    if (expressiveStyle && shapesFit() && lists.isNotEmpty()) {
+        ListBlocks(lists, onOpen)
+    } else {
+        ListRows(data, onOpen)
     }
 }
 
