@@ -18,4 +18,10 @@ class SmartColumnsTest {
         assertEquals(2, smartColumns(widthDp = 328f, fontScale = 1.15f))
         assertEquals(1, smartColumns(widthDp = 328f, fontScale = 1.5f))
     }
+
+    @Test
+    fun `a phone on its side puts the four in one row unless the font is large`() {
+        assertEquals(4, smartColumns(widthDp = 608f, fontScale = 1f))
+        assertEquals(2, smartColumns(widthDp = 608f, fontScale = 1.5f))
+    }
 }

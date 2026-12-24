@@ -131,6 +131,7 @@ Con el móvil conectado por adb:
 
 ### RF-15 Tablet y pantallas grandes
 - Diseño adaptativo de dos o tres paneles: listas a la izquierda, tareas en el centro y detalle a la derecha cuando cabe (como Recordatorios en iPad). Funciona en apaisado y en ventanas redimensionadas.
+- Un móvil en horizontal no es una tablet: con menos de 480 dp de alto hay siempre un solo panel.
 
 ### RF-16 Aspecto: Material 3 Expressive (v1.1)
 Dos ajustes independientes en Ajustes → Apariencia, incluidos en la copia de seguridad:

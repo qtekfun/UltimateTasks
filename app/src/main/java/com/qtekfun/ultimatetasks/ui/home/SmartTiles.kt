@@ -59,10 +59,10 @@ private val SMALL = 10.dp
 fun SmartGrid(counts: SmartCounts, onOpen: (TaskSource) -> Unit) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints {
-        if (smartColumns(maxWidth.value, fontScale) == 1) {
-            SmartRows(counts, onOpen)
-        } else {
-            SmartSquare(counts, onOpen)
+        when (smartColumns(maxWidth.value, fontScale)) {
+            1 -> SmartRows(counts, onOpen)
+            2 -> SmartSquare(counts, onOpen)
+            else -> SmartLine(counts, onOpen)
         }
     }
 }
@@ -90,6 +90,24 @@ private fun SmartSquare(counts: SmartCounts, onOpen: (TaskSource) -> Unit) {
             SmartTile(SmartList.ALL, counts.all, start, onOpen, half.weight(1f))
             SmartTile(SmartList.COMPLETED, null, end, onOpen, half.weight(1f))
         }
+    }
+}
+
+/** The four side by side. */
+@Composable
+private fun SmartLine(counts: SmartCounts, onOpen: (TaskSource) -> Unit) {
+    val tile = Modifier.fillMaxHeight()
+    val middle = RoundedCornerShape(SMALL)
+    Row(
+        Modifier.height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(TILE_GAP)
+    ) {
+        val start = tileShape(BIG, SMALL, BIG, SMALL)
+        val end = tileShape(SMALL, BIG, SMALL, BIG)
+        SmartTile(SmartList.TODAY, counts.today, start, onOpen, tile.weight(1f))
+        SmartTile(SmartList.SCHEDULED, counts.scheduled, middle, onOpen, tile.weight(1f))
+        SmartTile(SmartList.ALL, counts.all, middle, onOpen, tile.weight(1f))
+        SmartTile(SmartList.COMPLETED, null, end, onOpen, tile.weight(1f))
     }
 }
 
