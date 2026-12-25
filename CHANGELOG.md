@@ -9,6 +9,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.5] - 2026-12-25
+
+An icon that matches the new look.
+
+### Changed
+- A new app icon: the wavy badge a task gets when you complete it.
+
+### Fixed
+- The icon in notifications and the themed app icon now show the tick, instead of a plain disc.
+
 ## [1.1.0-rc.4] - 2026-12-24
 
 Phones on their side.
