@@ -14,7 +14,9 @@ class TaskRowActions(
     /** Folds or unfolds the subtasks; null for rows without them. */
     val onToggleChildren: (() -> Unit)? = null,
     /** In Reorder mode, moves the task up (-1) or down (+1); null otherwise. */
-    val onMove: ((Int) -> Unit)? = null
+    val onMove: ((Int) -> Unit)? = null,
+    /** Whether the task can be dragged to another list, where there is a sidebar (RF-15). */
+    val draggable: Boolean = false
 )
 
 /**
@@ -27,3 +29,7 @@ fun checkAction(
     setCompleted: (TaskEntity, Boolean) -> Unit
 ): ((Boolean) -> Unit)? = { done: Boolean -> setCompleted(task, done) }
     .takeIf { list?.writable == true && RepeatingTasks.understood(task.recurrence) }
+
+/** Whether [task] may leave [list]: not a read-only one, nor what the server already deleted. */
+fun canLeave(task: TaskEntity, list: TaskListEntity?): Boolean =
+    list?.writable == true && !task.deletedOnServer

@@ -87,6 +87,42 @@ class TaskEditorTest {
     }
 
     @Test
+    fun `moving takes the subtasks of the same list along, and tells which`() = runTest {
+        val task = task()
+        db.taskListDao().upsert(listOf(TaskListEntity(task.accountId, "/c/", "C")))
+        suspend fun child(uid: String, parent: String, list: String = "/a/") = tasks.insert(
+            task.copy(
+                id = 0,
+                listHref = list,
+                href = "$list$uid.ics",
+                uid = uid,
+                parentUid = parent
+            )
+        )
+        val child = child("c", "t")
+        val grandchild = child("g", "c")
+        val elsewhere = child("e", "t", list = "/c/")
+        val other = child("o", "x")
+
+        assertEquals(listOf(task.id, child, grandchild), editor.move(task.id, "/b/"))
+
+        assertEquals("/b/" to "/b/g.ics", tasks.get(grandchild)!!.let { it.listHref to it.href })
+        assertEquals("/c/", tasks.get(elsewhere)!!.listHref)
+        assertEquals("/a/", tasks.get(other)!!.listHref)
+        assertEquals(List(3) { QueuedOperation.MoveTask("/a/", "/b/") }, queued(task))
+    }
+
+    @Test
+    fun `moving ends when two tasks are each other's parent`() = runTest {
+        val task = task()
+        tasks.update(task.copy(parentUid = "c"))
+        val child =
+            tasks.insert(task.copy(id = 0, href = "/a/c.ics", uid = "c", parentUid = "t"))
+
+        assertEquals(listOf(task.id, child), editor.move(task.id, "/b/"))
+    }
+
+    @Test
     fun `deleting waits for the server, unless it never had the task`() = runTest {
         val task = task()
         editor.delete(task.id)

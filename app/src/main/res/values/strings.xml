@@ -41,6 +41,7 @@
     <string name="show_completed">Show completed</string>
     <string name="hide_completed">Hide completed</string>
     <string name="task_completed">Completed</string>
+    <string name="task_moved">Moved to %1$s</string>
     <string name="undo">Undo</string>
     <string name="task_mark_done">Mark “%1$s” as done</string>
     <string name="task_mark_open">Mark “%1$s” as not done</string>

@@ -6,7 +6,9 @@ package com.qtekfun.ultimatetasks.ui.list
 import com.qtekfun.ultimatetasks.data.local.entity.TaskEntity
 import com.qtekfun.ultimatetasks.data.local.entity.TaskListEntity
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class TaskRowActionsTest {
@@ -34,5 +36,13 @@ class TaskRowActionsTest {
         val odd = task.copy(recurrence = "FREQ=SECONDLY")
 
         assertNull(checkAction(odd, list) { _, _ -> })
+    }
+
+    @Test
+    fun `only tasks of a writable list that the server still has can leave it`() {
+        assertTrue(canLeave(task, list))
+        assertFalse(canLeave(task, list.copy(writable = false)))
+        assertFalse(canLeave(task, null))
+        assertFalse(canLeave(task.copy(deletedOnServer = true), list))
     }
 }

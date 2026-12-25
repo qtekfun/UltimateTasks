@@ -49,6 +49,7 @@ import com.qtekfun.ultimatetasks.domain.task.DueDates
 import com.qtekfun.ultimatetasks.domain.task.TaskRowItem
 import com.qtekfun.ultimatetasks.domain.task.priorityMarks
 import com.qtekfun.ultimatetasks.ui.components.RoundCheckbox
+import com.qtekfun.ultimatetasks.ui.drag.dragsTask
 import com.qtekfun.ultimatetasks.ui.theme.SegmentTokens
 import com.qtekfun.ultimatetasks.ui.theme.expressiveStyle
 import com.qtekfun.ultimatetasks.ui.theme.listTones
@@ -78,6 +79,7 @@ fun TaskRow(
     val due = task.due?.let { DueDates.info(it, task.dueZone, now, zone) }
     Row(
         modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(shape)
+            .dragsTask(task, actions.draggable)
             .background(rowColor()).heightIn(min = 60.dp).clickable(
                 role = Role.Button,
                 onClickLabel = stringResource(R.string.task_open_details),

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -18,10 +19,12 @@ import com.qtekfun.ultimatetasks.data.task.HomeData
 import com.qtekfun.ultimatetasks.domain.task.GroupKey
 import com.qtekfun.ultimatetasks.domain.task.Subtasks
 import com.qtekfun.ultimatetasks.domain.task.TaskSource
+import com.qtekfun.ultimatetasks.ui.drag.scrollsWhileDragging
 import com.qtekfun.ultimatetasks.ui.list.GroupHeader
 import com.qtekfun.ultimatetasks.ui.list.TaskListState
 import com.qtekfun.ultimatetasks.ui.list.TaskRow
 import com.qtekfun.ultimatetasks.ui.list.TaskRowActions
+import com.qtekfun.ultimatetasks.ui.list.canLeave
 import com.qtekfun.ultimatetasks.ui.list.checkAction
 import com.qtekfun.ultimatetasks.ui.theme.ListColors
 import com.qtekfun.ultimatetasks.ui.theme.SegmentTokens
@@ -41,8 +44,10 @@ fun TodayFirstContent(
     actions: TodayFirstActions,
     modifier: Modifier = Modifier
 ) {
+    val scroll = rememberLazyListState()
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().scrollsWhileDragging(scroll),
+        state = scroll,
         contentPadding = PaddingValues(vertical = 16.dp)
     ) {
         item(key = "header") { TodayHeader(home == null, done, total, SIDE) }
@@ -78,7 +83,8 @@ private fun LazyListScope.todayTasks(today: TaskListState, actions: TodayFirstAc
                     onCheckedChange = checkAction(task, list, actions.onSetCompleted),
                     onClick = { actions.onOpenTask(task.id) },
                     onToggleChildren = { actions.onToggleChildren(task.uid) }
-                        .takeIf { row.children > 0 }
+                        .takeIf { row.children > 0 },
+                    draggable = canLeave(task, list)
                 ),
                 modifier = Modifier.animateItem().padding(
                     // Without headers, the first row still needs air below the progress.

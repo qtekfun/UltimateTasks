@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
@@ -53,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -75,11 +77,16 @@ import com.qtekfun.ultimatetasks.ui.components.CookieBadge
 import com.qtekfun.ultimatetasks.ui.components.SegmentCard
 import com.qtekfun.ultimatetasks.ui.components.Segments
 import com.qtekfun.ultimatetasks.ui.components.bottomBarInsets
+import com.qtekfun.ultimatetasks.ui.drag.LocalTaskDrag
+import com.qtekfun.ultimatetasks.ui.drag.MovedSnackbar
+import com.qtekfun.ultimatetasks.ui.drag.dropsInto
+import com.qtekfun.ultimatetasks.ui.drag.scrollsWhileDragging
 import com.qtekfun.ultimatetasks.ui.lists.ListEditorDialog
 import com.qtekfun.ultimatetasks.ui.lists.ListMessages
 import com.qtekfun.ultimatetasks.ui.lists.ListsViewModel
 import com.qtekfun.ultimatetasks.ui.theme.ListColors
 import com.qtekfun.ultimatetasks.ui.theme.ListIcons
+import com.qtekfun.ultimatetasks.ui.theme.SegmentTokens
 import com.qtekfun.ultimatetasks.ui.theme.expressiveStyle
 import com.qtekfun.ultimatetasks.ui.theme.listTones
 import com.qtekfun.ultimatetasks.ui.theme.screen
@@ -102,6 +109,7 @@ fun HomeScreen(
     var creating by rememberSaveable { mutableStateOf(false) }
     AskNotificationsOnce()
     ListMessages(lists, snackbar)
+    if (LocalTaskDrag.current != null) MovedSnackbar(snackbar)
     val writable = home?.lists.orEmpty().map { it.list }.filter { it.writable }
     val defaultList = (
         writable.firstOrNull { it.href == settings.defaultList }
@@ -154,8 +162,10 @@ fun HomeScreen(
 
 @Composable
 private fun HomeContent(data: HomeData?, onOpen: (TaskSource) -> Unit) {
+    val scroll = rememberLazyListState()
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().scrollsWhileDragging(scroll),
+        state = scroll,
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(16.dp)
     ) {
@@ -206,23 +216,25 @@ private fun ListRows(data: HomeData?, onOpen: (TaskSource) -> Unit) {
         return
     }
     Segments {
-        lists.forEach { summary ->
+        lists.forEachIndexed { index, summary ->
             segment(summary.list.href) {
-                ListRow(summary) { onOpen(TaskSource.List(summary.list.href)) }
+                ListRow(summary, SegmentTokens.shape(index, lists.size)) {
+                    onOpen(TaskSource.List(summary.list.href))
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ListRow(summary: ListSummary, onClick: () -> Unit) {
+private fun ListRow(summary: ListSummary, shape: Shape, onClick: () -> Unit) {
     val tones = listTones(ListColors.of(summary.list.color))
     val sidebar = LocalSidebar.current
     val selected = sidebar?.selected == TaskSource.List(summary.list.href)
     val content = if (selected) tones.onContainer else MaterialTheme.colorScheme.onSurface
     val muted = if (selected) tones.onContainer else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+        modifier = Modifier.fillMaxWidth().dropsInto(summary.list, shape).heightIn(min = 64.dp)
             .background(if (selected) tones.container else Color.Transparent)
             .clickable(role = Role.Button, onClick = onClick)
             .then(
