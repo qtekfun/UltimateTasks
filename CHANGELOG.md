@@ -9,6 +9,15 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.2.0-rc.1] - 2026-12-25
+
+Add tasks without opening the app.
+
+### Added
+- Quick add: a small window to write a task over any app, from a quick settings tile, a home screen widget, a long press on the app icon, the text selected in another app, or as the phone's assistant if you choose it.
+- One line says it all, in English or Spanish: "call the dentist tomorrow at 10 #health !!" sets the date, tag and priority. What was understood is shown, and a tap undoes it.
+- With robust mode on, add a task right from its notification.
+
 ## [1.1.0-rc.5] - 2026-12-25
 
 An icon that matches the new look.

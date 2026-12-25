@@ -149,8 +149,16 @@ class TaskRepository @Inject constructor(
         changed(previous)
     }
 
-    /** Adds a task at the end of [listHref] (RF-03); blank titles are ignored. */
-    suspend fun create(listHref: String, title: String, parentUid: String? = null): Long? {
+    /**
+     * Adds a task at the end of [listHref] (RF-03); blank titles are ignored. [details] fills in
+     * the other fields before it is saved, so it is never seen half made.
+     */
+    suspend fun create(
+        listHref: String,
+        title: String,
+        parentUid: String? = null,
+        details: (TaskEntity) -> TaskEntity = { it }
+    ): Long? {
         val summary = title.trim()
         val accountId = session.activeAccount.first()?.id
         return if (summary.isEmpty() ||
@@ -158,7 +166,7 @@ class TaskRepository @Inject constructor(
         ) {
             null
         } else {
-            insert(accountId, listHref, summary, parentUid)
+            insert(accountId, listHref, summary, parentUid, details)
         }
     }
 
@@ -166,21 +174,21 @@ class TaskRepository @Inject constructor(
         accountId: Long,
         listHref: String,
         summary: String,
-        parentUid: String?
+        parentUid: String?,
+        details: (TaskEntity) -> TaskEntity
     ): Long {
         val uid = UUID.randomUUID().toString()
-        val id = tasks.insert(
-            TaskEntity(
-                accountId = accountId,
-                listHref = listHref,
-                href = listHref + uid + ".ics",
-                uid = uid,
-                summary = summary,
-                parentUid = parentUid,
-                modifiedAt = clock.instant(),
-                dirtyFields = TaskField.toBits(TaskField.entries.toSet())
-            )
+        val task = TaskEntity(
+            accountId = accountId,
+            listHref = listHref,
+            href = listHref + uid + ".ics",
+            uid = uid,
+            summary = summary,
+            parentUid = parentUid,
+            modifiedAt = clock.instant(),
+            dirtyFields = TaskField.toBits(TaskField.entries.toSet())
         )
+        val id = tasks.insert(details(task))
         queue.enqueue(accountId, id, QueuedOperation.CreateTask)
         scheduler.requestSync()
         return id

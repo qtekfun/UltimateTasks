@@ -144,13 +144,21 @@ Dos ajustes independientes en Ajustes → Apariencia, incluidos en la copia de s
 - En tablet y plegables (RF-15) cada estilo y cada inicio tiene su propia adaptación a dos y tres paneles; no es la pantalla de móvil estirada.
 - Los colores siguen saliendo del sistema (Material You), con claro, oscuro y negro AMOLED; los de cada lista se adaptan a tonos legibles sobre cada fondo.
 
+### RF-17 Captura rápida (v1.2)
+- Una **ventana pequeña** con el teclado abierto, encima de la app que haya en pantalla: una línea, Intro y se cierra. Funciona sin conexión. La lista es la de por defecto (RF-14) y se puede cambiar ahí mismo.
+- Se abre desde: el **botón de ajustes rápidos**, un **widget** «Nueva tarea», la **pulsación larga en el icono**, **«Añadir a UltimateTasks»** al seleccionar texto en otra app y, si el usuario la elige en los ajustes del sistema, como **asistente**.
+- En la notificación del modo robusto (RF-10), **«Nueva tarea»** se escribe en la propia notificación.
+- **Una línea para todo**, en inglés y en español a la vez, analizada en el móvil: fecha («mañana», «el lunes», «en 3 días», «12 de octubre», «el 12/10»), hora («a las 9:30», «10h», «5 pm»), repetición («cada lunes», «todos los días»), prioridad (`!`, `!!`, `!!!`) y etiquetas (`#casa`).
+  - Lo entendido se muestra en fichas; tocar una la descarta y devuelve sus palabras al título.
+  - Solo se leen formas claras: lo dudoso se queda en el título. Una hora sin fecha es la próxima vez que llega.
+- Análisis puro en `domain` (`QuickEntry`).
+
 ## 4. Fuera de alcance (v1)
 - **Avisos por ubicación** (llegar/salir de un sitio).
 - **Adjuntos**: la app Tasks de Nextcloud no los muestra, así que tampoco se gestionan aquí (decidido el 2026-10-03 tras probarlos). Los `ATTACH` de otros clientes se conservan intactos.
 - **Gestionar listas compartidas** (compartir con otros usuarios, permisos). Las listas compartidas contigo sí se ven y se usan.
 - Bandera / vista "Marcadas".
-- Lenguaje natural para fechas al escribir.
-- Widgets, atajos de launcher y tiles de ajustes rápidos.
+- Widgets que muestren tareas (la captura rápida es RF-17).
 - Multicuenta y listas solo locales.
 - Eventos de calendario (`VEVENT`): solo tareas.
 - Cualquier servicio de Google, telemetría o analíticas.

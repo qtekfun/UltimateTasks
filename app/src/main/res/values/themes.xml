@@ -5,4 +5,11 @@
 -->
 <resources>
     <style name="Theme.UltimateTasks" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- The quick add window (RF-17), over whatever app is open. -->
+    <style name="Theme.UltimateTasks.Overlay">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
 </resources>

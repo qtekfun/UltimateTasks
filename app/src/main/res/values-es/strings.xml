@@ -358,4 +358,9 @@
     </plurals>
     <string name="today_all_done">Todo hecho por hoy</string>
     <string name="today_nothing">Nada pendiente para hoy</string>
+    <string name="quick_add_label">Añadir a UltimateTasks</string>
+    <string name="quick_add_hint">Llamar a Ana mañana a las 10 #trabajo !!</string>
+    <string name="quick_add_failed">No se pudo añadir la tarea.</string>
+    <string name="quick_add_ignore">No usar %1$s</string>
+    <string name="quick_add_widget">Un botón para añadir una tarea desde la pantalla de inicio.</string>
 </resources>

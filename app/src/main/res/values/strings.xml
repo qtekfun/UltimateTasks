@@ -341,4 +341,9 @@
     </plurals>
     <string name="today_all_done">All done for today</string>
     <string name="today_nothing">Nothing due today</string>
+    <string name="quick_add_label">Add to UltimateTasks</string>
+    <string name="quick_add_hint">Call Ana tomorrow at 10 #work !!</string>
+    <string name="quick_add_failed">The task could not be added.</string>
+    <string name="quick_add_ignore">Do not use %1$s</string>
+    <string name="quick_add_widget">A button to add a task from the home screen.</string>
 </resources>
