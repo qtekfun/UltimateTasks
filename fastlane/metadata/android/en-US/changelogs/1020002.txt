@@ -1,0 +1,1 @@
+On tablets, hold a task and drop it on a list of the side panel to move it there, with its subtasks and an undo. Changing the list from the details no longer leaves subtasks behind.
