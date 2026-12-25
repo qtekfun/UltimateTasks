@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -35,10 +36,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatetasks.R
 import com.qtekfun.ultimatetasks.ui.components.CenteredContent
 import com.qtekfun.ultimatetasks.ui.components.CookieBadge
 import com.qtekfun.ultimatetasks.ui.detail.TaskDetailScreen
+import com.qtekfun.ultimatetasks.ui.drag.LocalTaskDrag
+import com.qtekfun.ultimatetasks.ui.drag.TaskDrag
+import com.qtekfun.ultimatetasks.ui.drag.TaskMoveViewModel
+import com.qtekfun.ultimatetasks.ui.drag.takesTasks
 import com.qtekfun.ultimatetasks.ui.home.HomeScreen
 import com.qtekfun.ultimatetasks.ui.home.LocalSidebar
 import com.qtekfun.ultimatetasks.ui.home.Sidebar
@@ -49,10 +55,16 @@ import com.qtekfun.ultimatetasks.ui.theme.sidebar
 /**
  * Home is always the sidebar on the left; the rest are rounded cards. With two panes the task
  * replaces the list; with three it has its own card beside it, empty until one is chosen. Back
- * closes the rightmost thing open.
+ * closes the rightmost thing open. A task dragged onto a list of the sidebar moves there.
  */
 @Composable
-fun MultiPane(nav: NavState, panes: Panes, widths: PaneWidths) {
+fun MultiPane(
+    nav: NavState,
+    panes: Panes,
+    widths: PaneWidths,
+    moves: TaskMoveViewModel = viewModel()
+) {
+    val drag = remember(moves) { TaskDrag(moves::move) }
     val task = nav.task
     BackHandler(enabled = task != null || nav.opened != null) {
         if (task != null) nav.task = null else nav.closeList()
@@ -64,14 +76,16 @@ fun MultiPane(nav: NavState, panes: Panes, widths: PaneWidths) {
         color = MaterialTheme.colorScheme.sidebar,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
-        Row {
-            SidebarPane(nav, widths.sidebar.dp)
-            Card(margin, atEnd = !detailCard, Modifier.weight(1f)) {
-                CenteredContent { MiddlePane(nav, panes) }
-            }
-            if (detailCard) {
-                Card(margin, atEnd = true, width = widths.detail.dp + margin) {
-                    if (task != null) Detail(nav, task) else ChooseTask()
+        CompositionLocalProvider(LocalTaskDrag provides drag) {
+            Row {
+                SidebarPane(nav, widths.sidebar.dp, Modifier.takesTasks(drag))
+                Card(margin, atEnd = !detailCard, Modifier.weight(1f)) {
+                    CenteredContent { MiddlePane(nav, panes) }
+                }
+                if (detailCard) {
+                    Card(margin, atEnd = true, width = widths.detail.dp + margin) {
+                        if (task != null) Detail(nav, task) else ChooseTask()
+                    }
                 }
             }
         }
@@ -80,10 +94,10 @@ fun MultiPane(nav: NavState, panes: Panes, widths: PaneWidths) {
 
 /** Only the start edge of the screen is the sidebar's: the other side faces the cards. */
 @Composable
-private fun SidebarPane(nav: NavState, width: Dp) {
+private fun SidebarPane(nav: NavState, width: Dp, modifier: Modifier) {
     val safe = WindowInsets.safeDrawing
     Box(
-        Modifier.fillMaxHeight()
+        modifier.fillMaxHeight()
             .consumeWindowInsets(safe.only(WindowInsetsSides.End))
             .windowInsetsPadding(safe.only(WindowInsetsSides.Start))
             .width(width)

@@ -39,6 +39,7 @@
     <string name="show_completed">Mostrar completadas</string>
     <string name="hide_completed">Ocultar completadas</string>
     <string name="task_completed">Completada</string>
+    <string name="task_moved">Movida a %1$s</string>
     <string name="undo">Deshacer</string>
     <string name="task_mark_done">Marcar «%1$s» como hecha</string>
     <string name="task_mark_open">Marcar «%1$s» como pendiente</string>

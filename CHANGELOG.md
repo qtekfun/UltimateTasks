@@ -9,6 +9,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- On tablets, drag a task onto a list of the sidebar to move it there: hold it, drop it, and undo if it was a slip. Its subtasks go with it.
+
+### Fixed
+- Changing the list of a task from its details no longer leaves its subtasks behind.
+
 ## [1.2.0-rc.1] - 2026-12-25
 
 Add tasks without opening the app.

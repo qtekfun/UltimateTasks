@@ -38,6 +38,7 @@ import com.qtekfun.ultimatetasks.data.task.ListSummary
 import com.qtekfun.ultimatetasks.domain.task.SmartList
 import com.qtekfun.ultimatetasks.domain.task.TaskSource
 import com.qtekfun.ultimatetasks.ui.components.cookieShape
+import com.qtekfun.ultimatetasks.ui.drag.dropsInto
 import com.qtekfun.ultimatetasks.ui.list.smartColor
 import com.qtekfun.ultimatetasks.ui.list.smartName
 import com.qtekfun.ultimatetasks.ui.theme.ListColors
@@ -171,7 +172,8 @@ private fun ListBlock(summary: ListSummary, shape: Shape, modifier: Modifier, on
         color = tones.container,
         contentColor = tones.onContainer,
         border = sidebarBorder(source, tones.onContainer),
-        modifier = modifier.semantics { role = Role.Button }.markedInSidebar(source)
+        modifier = modifier.dropsInto(summary.list, shape).semantics { role = Role.Button }
+            .markedInSidebar(source)
     ) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 20.dp),

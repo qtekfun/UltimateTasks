@@ -57,18 +57,21 @@ class TaskEditor @Inject constructor(
         update(id) { it.copy(sortOrder = order) }
     }
 
-    /** Moves the task to another list: a new resource there, same name (RF-05). */
-    suspend fun move(id: Long, listHref: String) {
-        val task = tasks.get(id) ?: return
-        if (task.listHref == listHref) return
-        tasks.update(
-            task.copy(
-                listHref = listHref,
-                href =
-                    listHref + task.href.substringAfterLast('/')
+    /**
+     * Moves the task to another list, with the subtasks it has in its own: a new resource there,
+     * same name (RF-05). Returns the ids of what moved.
+     */
+    suspend fun move(id: Long, listHref: String): List<Long> {
+        val task = tasks.get(id)?.takeIf { it.listHref != listHref } ?: return emptyList()
+        return tasks.withSubtasks(task).onEach { moved ->
+            tasks.update(
+                moved.copy(
+                    listHref = listHref,
+                    href = listHref + moved.href.substringAfterLast('/')
+                )
             )
-        )
-        send(task, QueuedOperation.MoveTask(task.listHref, listHref))
+            send(moved, QueuedOperation.MoveTask(moved.listHref, listHref))
+        }.map { it.id }
     }
 
     /** Deletes the task here at once and on the server when it gets there. */

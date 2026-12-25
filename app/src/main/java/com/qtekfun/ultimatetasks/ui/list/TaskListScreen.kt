@@ -195,7 +195,8 @@ private fun TaskListContent(
                         onMove = { step: Int ->
                             viewModel.ordering.move(topLevel, topLevel.indexOf(task), step)
                         }
-                            .takeIf { reordering && row.depth == 0 }
+                            .takeIf { reordering && row.depth == 0 },
+                        draggable = canLeave(task, list)
                     ),
                     modifier = Modifier.animateItem().padding(bottom = SegmentTokens.gap),
                     shape = SegmentTokens.shape(index, rows.size),
