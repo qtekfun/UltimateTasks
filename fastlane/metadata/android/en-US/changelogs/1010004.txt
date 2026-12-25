@@ -1,0 +1,1 @@
+A phone in landscape no longer splits into panes: it shows one screen at a time, as upright, with the four smart lists in a single row.

@@ -1,0 +1,1 @@
+Add tasks without opening the app: a small window over any app, from a quick settings tile, a widget, a long press on the icon or the text you select. One line sets it all, in English or Spanish: "call the dentist tomorrow at 10 #health !!". With robust mode on, also from its notification.

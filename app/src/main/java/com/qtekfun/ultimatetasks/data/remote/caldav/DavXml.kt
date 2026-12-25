@@ -65,7 +65,9 @@ internal object DavXml {
             isNamespaceAware = true
             // No DOCTYPE, so no external entities: the body comes from the network. Android's
             // parser does not support the feature, but it never resolves external entities.
-            runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
+            val _ = runCatching {
+                setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+            }
         }
         val root = factory.newDocumentBuilder().parse(
             InputSource(StringReader(body))

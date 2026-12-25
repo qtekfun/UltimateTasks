@@ -11,18 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,17 +25,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatetasks.BuildConfig
 import com.qtekfun.ultimatetasks.R
-import com.qtekfun.ultimatetasks.ui.detail.DetailCard
+import com.qtekfun.ultimatetasks.ui.components.ScreenTopBar
+import com.qtekfun.ultimatetasks.ui.components.Segments
+import com.qtekfun.ultimatetasks.ui.theme.screen
 
 /** Settings (RF-14): lists, appearance, reminders and the account; the version at the foot. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     accountName: String,
@@ -60,17 +53,8 @@ fun SettingsScreen(
         return
     }
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                }
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        topBar = { ScreenTopBar(stringResource(R.string.settings), onBack) },
+        containerColor = MaterialTheme.colorScheme.screen
     ) { padding ->
         Column(
             Modifier.padding(
@@ -103,11 +87,14 @@ fun SettingsScreen(
 @Composable
 private fun AccountSection(accountName: String, onLogOut: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
-    DetailCard {
-        Text(accountName, Modifier.padding(16.dp))
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        TextButton(onClick = { confirm = true }, modifier = Modifier.padding(8.dp)) {
-            Text(stringResource(R.string.logout), color = MaterialTheme.colorScheme.error)
+    Segments {
+        segment {
+            Text(accountName, Modifier.padding(16.dp))
+        }
+        segment {
+            TextButton(onClick = { confirm = true }, modifier = Modifier.padding(8.dp)) {
+                Text(stringResource(R.string.logout), color = MaterialTheme.colorScheme.error)
+            }
         }
     }
     if (confirm) {
@@ -132,8 +119,8 @@ private fun AccountSection(accountName: String, onLogOut: () -> Unit) {
 fun SectionTitle(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() }
+        style = MaterialTheme.typography.titleMediumEmphasized,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, top = 12.dp).semantics { heading() }
     )
 }

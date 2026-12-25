@@ -5,12 +5,14 @@ package com.qtekfun.ultimatetasks.data.task
 
 import com.qtekfun.ultimatetasks.data.auth.AccountSession
 import com.qtekfun.ultimatetasks.data.local.UltimateTasksDatabase
+import com.qtekfun.ultimatetasks.data.local.dao.SmartListDao
 import com.qtekfun.ultimatetasks.data.local.entity.TaskEntity
 import com.qtekfun.ultimatetasks.data.local.entity.TaskListEntity
 import com.qtekfun.ultimatetasks.data.local.model.SmartCounts
 import com.qtekfun.ultimatetasks.data.time.DayZone
 import com.qtekfun.ultimatetasks.data.time.LocalDay
 import com.qtekfun.ultimatetasks.domain.recurrence.RepeatingTasks
+import com.qtekfun.ultimatetasks.domain.task.DayProgress
 import com.qtekfun.ultimatetasks.domain.task.SmartList
 import com.qtekfun.ultimatetasks.domain.task.TaskSource
 import com.qtekfun.ultimatetasks.sync.conflict.TaskField
@@ -35,7 +37,11 @@ import kotlinx.coroutines.flow.map
 data class ListSummary(val list: TaskListEntity, val open: Int)
 
 /** Everything the home screen shows (RF-02). */
-data class HomeData(val counts: SmartCounts, val lists: List<ListSummary>)
+data class HomeData(
+    val counts: SmartCounts,
+    val lists: List<ListSummary>,
+    val progress: DayProgress
+)
 
 /**
  * Tasks as the screens see them. Every change is saved here at once and queued for the
@@ -64,14 +70,16 @@ class TaskRepository @Inject constructor(
             combine(
                 smart.observeCounts(id, tomorrow(day)),
                 database.taskListDao().observeAll(id),
-                smart.observeOpenCounts(id)
-            ) { counts, lists, open ->
+                smart.observeOpenCounts(id),
+                smart.completedOn(id, day)
+            ) { counts, lists, open, done ->
                 val byList = open.associate { it.listHref to it.open }
                 HomeData(
                     counts,
                     lists.filter {
                         it.visible
-                    }.map { ListSummary(it, byList[it.href] ?: 0) }
+                    }.map { ListSummary(it, byList[it.href] ?: 0) },
+                    DayProgress(done = done, pending = counts.today)
                 )
             }
         }
@@ -141,8 +149,16 @@ class TaskRepository @Inject constructor(
         changed(previous)
     }
 
-    /** Adds a task at the end of [listHref] (RF-03); blank titles are ignored. */
-    suspend fun create(listHref: String, title: String, parentUid: String? = null): Long? {
+    /**
+     * Adds a task at the end of [listHref] (RF-03); blank titles are ignored. [details] fills in
+     * the other fields before it is saved, so it is never seen half made.
+     */
+    suspend fun create(
+        listHref: String,
+        title: String,
+        parentUid: String? = null,
+        details: (TaskEntity) -> TaskEntity = { it }
+    ): Long? {
         val summary = title.trim()
         val accountId = session.activeAccount.first()?.id
         return if (summary.isEmpty() ||
@@ -150,7 +166,7 @@ class TaskRepository @Inject constructor(
         ) {
             null
         } else {
-            insert(accountId, listHref, summary, parentUid)
+            insert(accountId, listHref, summary, parentUid, details)
         }
     }
 
@@ -158,21 +174,21 @@ class TaskRepository @Inject constructor(
         accountId: Long,
         listHref: String,
         summary: String,
-        parentUid: String?
+        parentUid: String?,
+        details: (TaskEntity) -> TaskEntity
     ): Long {
         val uid = UUID.randomUUID().toString()
-        val id = tasks.insert(
-            TaskEntity(
-                accountId = accountId,
-                listHref = listHref,
-                href = listHref + uid + ".ics",
-                uid = uid,
-                summary = summary,
-                parentUid = parentUid,
-                modifiedAt = clock.instant(),
-                dirtyFields = TaskField.toBits(TaskField.entries.toSet())
-            )
+        val task = TaskEntity(
+            accountId = accountId,
+            listHref = listHref,
+            href = listHref + uid + ".ics",
+            uid = uid,
+            summary = summary,
+            parentUid = parentUid,
+            modifiedAt = clock.instant(),
+            dirtyFields = TaskField.toBits(TaskField.entries.toSet())
         )
+        val id = tasks.insert(details(task))
         queue.enqueue(accountId, id, QueuedOperation.CreateTask)
         scheduler.requestSync()
         return id
@@ -192,3 +208,11 @@ class TaskRepository @Inject constructor(
 
     private fun tomorrow(day: DayZone): String = day.date.plusDays(1).toString()
 }
+
+/** How many tasks were completed during [day], from midnight to midnight in its zone. */
+private fun SmartListDao.completedOn(accountId: Long, day: DayZone): Flow<Int> =
+    observeCompletedBetween(
+        accountId,
+        from = day.date.atStartOfDay(day.zone).toInstant(),
+        until = day.date.plusDays(1).atStartOfDay(day.zone).toInstant()
+    )

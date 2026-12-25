@@ -12,11 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +21,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -35,10 +31,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatetasks.R
-import com.qtekfun.ultimatetasks.ui.detail.DetailCard
+import com.qtekfun.ultimatetasks.ui.components.ScreenTopBar
+import com.qtekfun.ultimatetasks.ui.components.Segments
+import com.qtekfun.ultimatetasks.ui.theme.screen
 
 /** The order of "My lists" (RF-08), with up and down buttons that also work with TalkBack. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReorderListsScreen(onBack: () -> Unit, viewModel: ListsViewModel = viewModel()) {
     val lists by viewModel.lists.collectAsStateWithLifecycle()
@@ -47,37 +44,23 @@ fun ReorderListsScreen(onBack: () -> Unit, viewModel: ListsViewModel = viewModel
     val snackbar = remember { SnackbarHostState() }
     ListMessages(viewModel, snackbar)
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.lists_reorder)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                }
-            )
-        },
+        topBar = { ScreenTopBar(stringResource(R.string.lists_reorder), onBack) },
         snackbarHost = { SnackbarHost(snackbar) },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        containerColor = MaterialTheme.colorScheme.screen
     ) { padding ->
         Column(
             Modifier.padding(
                 padding
             ).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
         ) {
-            DetailCard {
+            Segments {
                 visible.forEachIndexed { index, list ->
-                    ReorderRow(
-                        list.name,
-                        up = index > 0,
-                        down = index < visible.lastIndex
-                    ) { step ->
-                        viewModel.move(order, index, step)
-                    }
-                    if (index <
-                        visible.lastIndex
-                    ) {
-                        HorizontalDivider(Modifier.padding(start = 16.dp))
+                    segment(list.href) {
+                        ReorderRow(
+                            list.name,
+                            up = index > 0,
+                            down = index < visible.lastIndex
+                        ) { step -> viewModel.move(order, index, step) }
                     }
                 }
             }

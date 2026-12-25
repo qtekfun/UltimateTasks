@@ -29,6 +29,7 @@ Free software (GPL-3.0-or-later), with no Google services, no ads and no telemet
 
 - **Offline first**: lists and tasks live on the device; every change is saved at once and synced later through a queue that survives restarts. Properties the app does not edit are kept as the server sent them.
 - **Smart lists**: Today, Scheduled, All and Completed, plus search across everything.
+- **Quick add**: write a task over any app, from a quick settings tile, a widget, the app icon or selected text. One line sets it all: "call the dentist tomorrow at 10 #health !!".
 - **Your lists**: create, rename, recolor, pick an icon and reorder; deleting is off until you allow it in Settings. Hide the lists you do not want to see.
 - **Tasks**: round checkboxes with undo, notes, due date and time, priority, tags, link, subtasks, move between lists, manual or sorted order. Share text from any app to add a task.
 - **Repeating tasks**: daily, weekly, monthly, yearly or custom, including "the 3rd Friday of every month".

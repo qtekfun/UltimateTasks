@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 UltimateTasks contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- For the status bar, which only keeps the transparency: the tick is a hole. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,1c1.43,0 2.17,1.51 3.3,1.93s2.68,-.28 3.77,.64s.69,2.55 1.29,3.6s2.22,1.51 2.47,2.92s-1.11,2.4 -1.32,3.59s.73,2.58 .02,3.82s-2.4,1.12 -3.32,1.9s-1.1,2.45 -2.45,2.94s-2.55,-.68 -3.76,-.68s-2.42,1.17 -3.76,.68s-1.52,-2.16 -2.45,-2.94s-2.6,-.66 -3.32,-1.9s.23,-2.63 .02,-3.82s-1.57,-2.18 -1.32,-3.59s1.86,-1.87 2.47,-2.92s.19,-2.68 1.29,-3.6s2.63,-.23 3.77,-.64s1.87,-1.93 3.3,-1.93zM8.87,11.5L10.81,13.44L15.28,8.48A1.25,1.25 0 0 1 17.14,10.16L11.78,16.09A1.25,1.25 0 0 1 9.97,16.14L7.1,13.27A1.25,1.25 0 0 1 8.87,11.5z" />
+</vector>

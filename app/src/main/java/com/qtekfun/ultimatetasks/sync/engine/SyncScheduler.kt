@@ -59,7 +59,7 @@ class SyncScheduler @Inject constructor(@ApplicationContext private val context:
             val pending = runCatching { workManager.getWorkInfosForUniqueWork(NOW).get() }
                 .getOrDefault(emptyList())
             val policy = policyFor(pending.map { it.state to it.runAttemptCount })
-            runCatching {
+            val _ = runCatching {
                 workManager.enqueueUniqueWork(
                     NOW,
                     policy,

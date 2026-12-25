@@ -71,3 +71,15 @@ Móviles que matan las apps en segundo plano (ColorOS, MIUI, OriginOS, MagicOS).
   - *Resultado:* latido exacto cada 30 min con avisos pendientes (recupera y replanifica, se cancela sin avisos o al cerrar sesión, sin icono de alarma); aviso de prueba real a +1 min que informa de si llegó a tiempo.
 - [x] **T34 Modo robusto**: servicio en primer plano `specialUse` opcional (recomendado en móviles con ROM agresiva) que mantiene vivo el proceso y ejecuta el latido; arranque en boot si está activo; explicado en `PRIVACY.md`.
   - *Resultado:* `KeepAliveService` (`specialUse`, notificación fija mínima con «Desactivar») mientras el modo está activo y hay sesión; arranque tras boot/actualización; ajuste en Ajustes y asistente, incluido en la copia; `PRIVACY.md`; test de instrumentación. Falta conectar el latido de T33 vía `ReminderBeat`.
+
+## Fase 6 — Material 3 Expressive (v1.1)
+Aspecto según RF-16. Cada tarea se publica como versión candidata para probarla en el móvil.
+- [x] **T35 Base Expressive**: Material 3 1.5, tema Expressive (movimiento, formas, tipografía) y componentes comunes (filas segmentadas, tonos de los colores de lista, checkbox que cambia de forma).
+- [x] **T36 Estilo Sereno** en todas las pantallas: inicio, listas con barra «Nueva tarea», detalle en hoja inferior, ajustes, login y asistente.
+- [x] **T37 Inicio «Hoy primero»**: progreso del día en domain, pantalla y ajuste «Inicio» (con copia de seguridad).
+- [x] **T38 Estilo Expresivo**: formas grandes, cabeceras teñidas y ajuste «Estilo» (con copia de seguridad).
+- [x] **T39 Formato tablet**: los dos estilos y los dos inicios adaptados a dos y tres paneles (RF-15), en vertical, apaisado y plegables: anchos, cuadrícula y formas en el panel lateral, panel de detalle y barra «Nueva tarea»; capturas de tablet (pendientes, con un dispositivo real).
+- [x] **T40 Icono nuevo**: la insignia ondulada de una tarea completada, con versiones propias para el icono temático y las notificaciones.
+
+## Fase 7 — Captura rápida (v1.2)
+- [x] **T41 Captura rápida** (RF-17): análisis de la línea, ventana flotante, botón de ajustes rápidos, widget, atajo del icono, texto seleccionado, asistente y respuesta en la notificación. Falta probarla en el móvil.

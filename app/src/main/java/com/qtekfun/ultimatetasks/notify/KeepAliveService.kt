@@ -13,12 +13,15 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
+import androidx.core.app.RemoteInput
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.qtekfun.ultimatetasks.R
 import com.qtekfun.ultimatetasks.data.settings.SettingFlag
 import com.qtekfun.ultimatetasks.data.settings.SettingsRepository
+import com.qtekfun.ultimatetasks.data.task.QuickAdd
 import com.qtekfun.ultimatetasks.ui.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -34,6 +37,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Robust mode (RF-10): a foreground service whose only job is to keep the process alive on
@@ -48,6 +52,9 @@ class KeepAliveService : Service() {
 
     @Inject
     lateinit var settings: SettingsRepository
+
+    @Inject
+    lateinit var quickAdd: QuickAdd
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var loop: Job? = null
@@ -72,6 +79,10 @@ class KeepAliveService : Service() {
             }
         }
         mutableRunning.value = true
+        // Posting the notification again, above, is what ends the reply on screen.
+        intent?.let(RemoteInput::getResultsFromIntent)?.getCharSequence(KEY_LINE)?.let { line ->
+            scope.launch { addTask(line.toString()) }
+        }
         return START_STICKY
     }
 
@@ -79,6 +90,35 @@ class KeepAliveService : Service() {
         scope.cancel()
         mutableRunning.value = false
         super.onDestroy()
+    }
+
+    private suspend fun addTask(line: String) {
+        val added = quickAdd.add(quickAdd.parse(line))
+        val text = if (added) R.string.share_added else R.string.quick_add_failed
+        withContext(Dispatchers.Main) {
+            Toast.makeText(this@KeepAliveService, text, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** "New task" with the text typed right in the notification (RF-17). */
+    private fun addAction(): NotificationCompat.Action {
+        val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            PendingIntent.FLAG_MUTABLE
+        } else {
+            0
+        }
+        val add = PendingIntent.getService(
+            this,
+            0,
+            Intent(this, KeepAliveService::class.java).setAction(ACTION_ADD),
+            PendingIntent.FLAG_UPDATE_CURRENT or mutable
+        )
+        val label = getString(R.string.new_task)
+        return NotificationCompat.Action.Builder(0, label, add)
+            .addRemoteInput(
+                RemoteInput.Builder(KEY_LINE).setLabel(getString(R.string.quick_add_hint)).build()
+            )
+            .build()
     }
 
     private fun foregroundType(): Int = if (Build.VERSION.SDK_INT >=
@@ -113,7 +153,7 @@ class KeepAliveService : Service() {
         )
         val text = getString(R.string.keep_alive_text)
         return NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.keep_alive_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -122,6 +162,7 @@ class KeepAliveService : Service() {
             .setOngoing(true)
             .setShowWhen(false)
             .setContentIntent(open)
+            .addAction(addAction())
             .addAction(0, getString(R.string.keep_alive_turn_off), turnOff)
             .build()
     }
@@ -130,6 +171,8 @@ class KeepAliveService : Service() {
         private const val CHANNEL = "keep_alive"
         private const val NOTIFICATION_ID = 0x5EED
         private const val ACTION_TURN_OFF = "com.qtekfun.ultimatetasks.KEEP_ALIVE_OFF"
+        private const val ACTION_ADD = "com.qtekfun.ultimatetasks.QUICK_ADD"
+        private const val KEY_LINE = "line"
         private val BEAT = 30.minutes
 
         private val mutableRunning = MutableStateFlow(false)

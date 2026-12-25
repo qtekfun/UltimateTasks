@@ -8,15 +8,19 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatetasks.data.settings.AppSettings
 import com.qtekfun.ultimatetasks.data.settings.OnboardingPrefs
 import com.qtekfun.ultimatetasks.data.settings.SettingsRepository
 import com.qtekfun.ultimatetasks.notify.TaskLink
+import com.qtekfun.ultimatetasks.ui.components.CenteredContent
 import com.qtekfun.ultimatetasks.ui.localnet.LocalNetwork
 import com.qtekfun.ultimatetasks.ui.localnet.LocalNetworkAccess
 import com.qtekfun.ultimatetasks.ui.login.LoginScreen
@@ -46,7 +50,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(AppSettings())
             UltimateTasksTheme(
-                ThemeOptions(settings.theme, settings.amoled, settings.dynamicColor)
+                ThemeOptions(
+                    settings.theme,
+                    settings.amoled,
+                    settings.dynamicColor,
+                    settings.style
+                )
             ) {
                 val sessionViewModel: SessionViewModel = viewModel()
                 val session by sessionViewModel.state.collectAsStateWithLifecycle()
@@ -57,7 +66,9 @@ class MainActivity : ComponentActivity() {
                     // Nothing is drawn until stored credentials are loaded (a few milliseconds).
                     !session.ready -> Unit
 
-                    account == null -> LoginScreen(viewModel = loginViewModel)
+                    account == null -> CenteredContent(
+                        Modifier.background(MaterialTheme.colorScheme.background)
+                    ) { LoginScreen(viewModel = loginViewModel) }
 
                     else -> AppNavigation(
                         accountName = account.displayName,

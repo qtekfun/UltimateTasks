@@ -3,33 +3,22 @@
   SPDX-FileCopyrightText: 2026 UltimateTasks contributors
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
-<!-- A round checkbox, ticked, above two task lines: the app in one glance. -->
+<!-- The wavy badge of a completed task, over its echo. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M42,30a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z" />
+        android:fillColor="#FF2F80EA"
+        android:pathData="M54,19.5c4.49,0 6.79,4.74 10.36,6.04s8.38,-.85 11.82,2.03s2.15,8 4.05,11.29s6.97,4.73 7.75,9.15s-3.49,7.51 -4.15,11.25s2.29,8.11 .05,11.99s-7.5,3.51 -10.41,5.95s-3.46,7.69 -7.67,9.22s-8,-2.13 -11.8,-2.13s-7.59,3.66 -11.8,2.13s-4.76,-6.78 -7.67,-9.22s-8.17,-2.07 -10.41,-5.95s.71,-8.25 .05,-11.99s-4.92,-6.83 -4.15,-11.25s5.85,-5.87 7.75,-9.15s.62,-8.41 4.05,-11.29s8.25,-.73 11.82,-2.03s5.87,-6.04 10.36,-6.04z" />
     <path
-        android:pathData="M36,42l4.5,4.5l8,-9"
-        android:strokeWidth="3.5"
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,29c3.25,0 4.92,3.43 7.51,4.38s6.07,-.62 8.56,1.47s1.56,5.79 2.94,8.18s5.05,3.43 5.61,6.63s-2.53,5.44 -3.01,8.15s1.67,5.88 .04,8.69s-5.44,2.55 -7.54,4.31s-2.51,5.57 -5.56,6.68s-5.8,-1.54 -8.55,-1.54s-5.5,2.65 -8.55,1.54s-3.45,-4.91 -5.56,-6.68s-5.92,-1.5 -7.54,-4.31s.51,-5.98 .04,-8.69s-3.57,-4.95 -3.01,-8.15s4.24,-4.25 5.61,-6.63s.45,-6.09 2.94,-8.18s5.98,-.53 8.56,-1.47s4.26,-4.38 7.51,-4.38z" />
+    <path
+        android:pathData="M44.87,54.87L51.39,61.39L63.57,47.91"
+        android:strokeWidth="5.8"
         android:strokeColor="#FF0B63CE"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
-    <path
-        android:pathData="M60,38h17M60,46h12"
-        android:strokeWidth="4"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M42,60a9,9 0,1 1,0 18a9,9 0,1 1,0 -18z"
-        android:strokeWidth="3"
-        android:strokeColor="#FFFFFFFF" />
-    <path
-        android:pathData="M60,66h17M60,73h12"
-        android:strokeWidth="4"
-        android:strokeColor="#B3FFFFFF"
-        android:strokeLineCap="round" />
 </vector>

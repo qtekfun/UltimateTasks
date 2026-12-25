@@ -1,0 +1,1 @@
+Un móvil en horizontal ya no se divide en paneles: muestra una pantalla cada vez, como en vertical, con las cuatro vistas en una sola fila.

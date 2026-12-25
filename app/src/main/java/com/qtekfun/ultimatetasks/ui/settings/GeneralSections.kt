@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,13 +28,15 @@ import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatetasks.R
 import com.qtekfun.ultimatetasks.data.local.entity.TaskListEntity
 import com.qtekfun.ultimatetasks.data.settings.AppSettings
+import com.qtekfun.ultimatetasks.data.settings.AppStyle
+import com.qtekfun.ultimatetasks.data.settings.HomeLayout
 import com.qtekfun.ultimatetasks.data.settings.SettingFlag
 import com.qtekfun.ultimatetasks.data.settings.SettingsRepository
 import com.qtekfun.ultimatetasks.data.settings.ThemeMode
+import com.qtekfun.ultimatetasks.ui.components.Segments
 import com.qtekfun.ultimatetasks.ui.detail.Choice
-import com.qtekfun.ultimatetasks.ui.detail.DetailCard
 
-/** Visible lists, the default list for new tasks and whether lists may be deleted (RF-08, RF-09, RF-14). */
+/** Visible lists, the default list and whether lists may be deleted (RF-08, RF-09, RF-14). */
 @Composable
 fun ListsSection(
     settings: AppSettings,
@@ -45,74 +46,98 @@ fun ListsSection(
 ) {
     val writable = lists.filter { it.writable }
     val default = writable.firstOrNull { it.href == settings.defaultList } ?: writable.firstOrNull()
-    DetailCard {
-        Row(
-            Modifier.fillMaxWidth().heightIn(
-                min = 56.dp
-            ).clickable(role = Role.Button, onClick = onVisibleLists).padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(stringResource(R.string.settings_visible_lists), Modifier.weight(1f))
-            Text(
-                "${lists.count {
-                    it.visible
-                }}/${lists.size}",
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+    Segments {
+        segment {
+            Row(
+                Modifier.fillMaxWidth().heightIn(
+                    min = 56.dp
+                ).clickable(role = Role.Button, onClick = onVisibleLists)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(stringResource(R.string.settings_visible_lists), Modifier.weight(1f))
+                Text(
+                    "${lists.count {
+                        it.visible
+                    }}/${lists.size}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            }
+        }
+        segment {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(stringResource(R.string.settings_default_list), Modifier.weight(1f))
+                Choice(default?.name ?: "—", writable, {
+                    it.name
+                }) { repository.setDefaultList(it.href) }
+            }
+        }
+        segment {
+            SwitchSetting(
+                stringResource(R.string.settings_allow_deleting_lists),
+                stringResource(R.string.settings_allow_deleting_lists_hint),
+                settings.allowDeletingLists,
+                { repository.setFlag(SettingFlag.ALLOW_DELETING_LISTS, it) }
             )
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
         }
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(stringResource(R.string.settings_default_list), Modifier.weight(1f))
-            Choice(default?.name ?: "—", writable, {
-                it.name
-            }) { repository.setDefaultList(it.href) }
-        }
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        SwitchSetting(
-            stringResource(R.string.settings_allow_deleting_lists),
-            stringResource(R.string.settings_allow_deleting_lists_hint),
-            settings.allowDeletingLists,
-            { repository.setFlag(SettingFlag.ALLOW_DELETING_LISTS, it) }
-        )
     }
 }
 
-/** Theme, pure black, wallpaper colors and language. */
+/** Theme, style, home, pure black, wallpaper colors and language (RF-16). */
 @Composable
 fun AppearanceSection(settings: AppSettings, repository: SettingsRepository) {
-    DetailCard {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(stringResource(R.string.settings_theme), Modifier.weight(1f))
-            Choice(themeName(settings.theme), ThemeMode.entries, {
-                themeName(it)
-            }, repository::setTheme)
-        }
-        HorizontalDivider(Modifier.padding(start = 16.dp))
-        SwitchSetting(
-            stringResource(R.string.settings_amoled),
-            stringResource(R.string.settings_amoled_hint),
-            settings.amoled,
-            { repository.setFlag(SettingFlag.AMOLED, it) }
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            HorizontalDivider(Modifier.padding(start = 16.dp))
-            SwitchSetting(
-                stringResource(R.string.settings_dynamic_color),
-                null,
-                settings.dynamicColor,
-                { repository.setFlag(SettingFlag.DYNAMIC_COLOR, it) }
+    Segments {
+        segment {
+            ChoiceRow(
+                R.string.settings_theme,
+                settings.theme,
+                ThemeMode.entries,
+                { themeName(it) },
+                repository::setTheme
             )
         }
+        segment {
+            ChoiceRow(
+                R.string.settings_style,
+                settings.style,
+                AppStyle.entries,
+                { styleName(it) },
+                repository::setStyle
+            )
+        }
+        segment {
+            ChoiceRow(
+                R.string.settings_home,
+                settings.homeLayout,
+                HomeLayout.entries,
+                { homeName(it) },
+                repository::setHomeLayout
+            )
+        }
+        segment {
+            SwitchSetting(
+                stringResource(R.string.settings_amoled),
+                stringResource(R.string.settings_amoled_hint),
+                settings.amoled,
+                { repository.setFlag(SettingFlag.AMOLED, it) }
+            )
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            segment {
+                SwitchSetting(
+                    stringResource(R.string.settings_dynamic_color),
+                    null,
+                    settings.dynamicColor,
+                    { repository.setFlag(SettingFlag.DYNAMIC_COLOR, it) }
+                )
+            }
+        }
         if (AppLanguages.supported) {
-            HorizontalDivider(Modifier.padding(start = 16.dp))
-            LanguageRow()
+            segment { LanguageRow() }
         }
     }
 }
@@ -156,3 +181,36 @@ private fun languageName(language: AppLanguage): String = when (language) {
 
     AppLanguage.SPANISH -> "Español"
 }
+
+@Composable
+private fun <T> ChoiceRow(
+    label: Int,
+    value: T,
+    options: List<T>,
+    name: @Composable (T) -> String,
+    onPick: (T) -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(stringResource(label), Modifier.weight(1f))
+        Choice(name(value), options, name, onPick)
+    }
+}
+
+@Composable
+private fun styleName(style: AppStyle): String = stringResource(
+    when (style) {
+        AppStyle.SERENE -> R.string.style_serene
+        AppStyle.EXPRESSIVE -> R.string.style_expressive
+    }
+)
+
+@Composable
+private fun homeName(layout: HomeLayout): String = stringResource(
+    when (layout) {
+        HomeLayout.GRID -> R.string.home_grid
+        HomeLayout.TODAY_FIRST -> R.string.home_today_first
+    }
+)

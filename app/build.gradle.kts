@@ -44,7 +44,10 @@ val releaseKeystore: String? = System.getenv("UT_KEYSTORE_FILE")
 
 android {
     namespace = "com.qtekfun.ultimatetasks"
-    compileSdk = 37
+    // 37.1: what Compose 1.13 compiles against.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.qtekfun.ultimatetasks"
@@ -282,6 +285,14 @@ val checkForbiddenDependencies = tasks.register("checkForbiddenDependencies") {
 
 tasks.named("check") {
     dependsOn(checkForbiddenDependencies)
+}
+
+// Hilt 2.61 brings a kotlin-metadata-jvm that cannot read Kotlin 2.5 classes. Build time only:
+// remove it once Hilt supports the project's Kotlin.
+configurations.matching { it.name.startsWith("hiltAnnotationProcessor") }.configureEach {
+    resolutionStrategy.force(
+        "org.jetbrains.kotlin:kotlin-metadata-jvm:${libs.versions.kotlin.get()}"
+    )
 }
 
 dependencies {

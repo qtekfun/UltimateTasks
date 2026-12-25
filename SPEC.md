@@ -39,12 +39,13 @@ App Android de tareas contra **Nextcloud** (CalDAV, componentes `VTODO`) con una
 - Debajo, **"Mis listas"**: cada lista con su icono en círculo de color, nombre y número de pendientes. Reordenables (RF-08).
 - Botones inferiores: **"Nueva tarea"** (en la lista por defecto o la abierta) y **"Añadir lista"**.
 - Solo cuentan las listas **visibles** (RF-09).
+- **Inicio configurable** (RF-16): la cuadrícula 2×2 es la opción por defecto; con «Hoy primero», las tareas de hoy se ven y se completan desde el inicio, con el progreso del día, y las otras tres vistas quedan en una fila debajo.
 
 ### RF-03 Vista de lista
 - Título grande con el color de la lista; tareas en orden manual.
 - Cada tarea: **checkbox redondo** (borde del color de la lista; relleno al completar), título, descripción (2 líneas máx.), y debajo la fecha/hora programada (en rojo si está vencida), icono de repetición si es recurrente, prioridad como `!`/`!!`/`!!!` antes del título, etiquetas como `#etiqueta`.
 - Subtareas indentadas bajo su padre, plegables.
-- **Añadir en línea**: tocar el hueco bajo la última tarea crea una nueva y abre el teclado; Intro crea otra a continuación (como Apple).
+- **Añadir tareas**: campo «Nueva tarea» siempre visible al pie de las listas con escritura. Intro la crea y abre su detalle; el botón + la crea y deja seguir escribiendo; tocar fuera conserva lo escrito.
 - Deslizar: completar / posponer / borrar (con deshacer).
 - Menú de la lista: "Mostrar/ocultar completadas", editar lista, ordenar (manual, fecha, prioridad, título).
 
@@ -130,14 +131,34 @@ Con el móvil conectado por adb:
 
 ### RF-15 Tablet y pantallas grandes
 - Diseño adaptativo de dos o tres paneles: listas a la izquierda, tareas en el centro y detalle a la derecha cuando cabe (como Recordatorios en iPad). Funciona en apaisado y en ventanas redimensionadas.
+- Un móvil en horizontal no es una tablet: con menos de 480 dp de alto hay siempre un solo panel.
+
+### RF-16 Aspecto: Material 3 Expressive (v1.1)
+Dos ajustes independientes en Ajustes → Apariencia, incluidos en la copia de seguridad:
+- **Estilo**: solo cambia formas, tipografía, cabeceras y color; nunca funciones, gestos ni accesibilidad.
+  - **Sereno** (por defecto): la estructura de siempre con filas segmentadas, esquinas grandes, títulos con más peso y botones de acción visibles.
+  - **Expresivo**: las vistas inteligentes son formas grandes con el número dentro y cada lista tiñe su cabecera.
+- **Inicio**: **Cuadrícula** (por defecto) o **Hoy primero** (RF-02).
+  - El progreso de hoy cuenta, en las listas visibles, las tareas completadas hoy sobre esas más las pendientes de Hoy.
+- Igual en todos los estilos: barra «Nueva tarea» siempre visible al pie de una lista donde se puede escribir; el detalle es una hoja inferior en móvil y un panel en tablet.
+- En tablet y plegables (RF-15) cada estilo y cada inicio tiene su propia adaptación a dos y tres paneles; no es la pantalla de móvil estirada.
+- Los colores siguen saliendo del sistema (Material You), con claro, oscuro y negro AMOLED; los de cada lista se adaptan a tonos legibles sobre cada fondo.
+
+### RF-17 Captura rápida (v1.2)
+- Una **ventana pequeña** con el teclado abierto, encima de la app que haya en pantalla: una línea, Intro y se cierra. Funciona sin conexión. La lista es la de por defecto (RF-14) y se puede cambiar ahí mismo.
+- Se abre desde: el **botón de ajustes rápidos**, un **widget** «Nueva tarea», la **pulsación larga en el icono**, **«Añadir a UltimateTasks»** al seleccionar texto en otra app y, si el usuario la elige en los ajustes del sistema, como **asistente**.
+- En la notificación del modo robusto (RF-10), **«Nueva tarea»** se escribe en la propia notificación.
+- **Una línea para todo**, en inglés y en español a la vez, analizada en el móvil: fecha («mañana», «el lunes», «en 3 días», «12 de octubre», «el 12/10»), hora («a las 9:30», «10h», «5 pm»), repetición («cada lunes», «todos los días»), prioridad (`!`, `!!`, `!!!`) y etiquetas (`#casa`).
+  - Lo entendido se muestra en fichas; tocar una la descarta y devuelve sus palabras al título.
+  - Solo se leen formas claras: lo dudoso se queda en el título. Una hora sin fecha es la próxima vez que llega.
+- Análisis puro en `domain` (`QuickEntry`).
 
 ## 4. Fuera de alcance (v1)
 - **Avisos por ubicación** (llegar/salir de un sitio).
 - **Adjuntos**: la app Tasks de Nextcloud no los muestra, así que tampoco se gestionan aquí (decidido el 2026-10-03 tras probarlos). Los `ATTACH` de otros clientes se conservan intactos.
 - **Gestionar listas compartidas** (compartir con otros usuarios, permisos). Las listas compartidas contigo sí se ven y se usan.
 - Bandera / vista "Marcadas".
-- Lenguaje natural para fechas al escribir.
-- Widgets, atajos de launcher y tiles de ajustes rápidos.
+- Widgets que muestren tareas (la captura rápida es RF-17).
 - Multicuenta y listas solo locales.
 - Eventos de calendario (`VEVENT`): solo tareas.
 - Cualquier servicio de Google, telemetría o analíticas.

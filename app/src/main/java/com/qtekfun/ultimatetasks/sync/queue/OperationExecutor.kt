@@ -20,9 +20,15 @@ fun interface OperationExecutor {
 sealed interface ExecutionResult {
     data object Done : ExecutionResult
 
+    /** Everything but [Done]: the operation stays in the queue. */
+    sealed interface NotDone : ExecutionResult {
+        /** What went wrong, when known. */
+        val reason: String?
+    }
+
     /** Temporary problem (network, 5xx): try again later with backoff. */
-    data class Retry(val reason: String?) : ExecutionResult
+    data class Retry(override val reason: String?) : NotDone
 
     /** The server refused it for good (e.g. read-only list): wait for the user. */
-    data class Failed(val reason: String?) : ExecutionResult
+    data class Failed(override val reason: String?) : NotDone
 }

@@ -13,11 +13,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatetasks.R
 import com.qtekfun.ultimatetasks.domain.task.GroupKey
 import com.qtekfun.ultimatetasks.ui.theme.ListColors
+import com.qtekfun.ultimatetasks.ui.theme.listTones
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -33,18 +33,19 @@ fun GroupHeader(key: GroupKey, state: TaskListState) {
 
         is GroupKey.Day -> dayTitle(key.date) to Color.Unspecified
 
-        is GroupKey.InList -> state.lists[key.href]?.let { it.name to ListColors.of(it.color) }
+        is GroupKey.InList -> state.lists[key.href]?.let {
+            it.name to listTones(ListColors.of(it.color)).accent
+        }
             ?: ("" to Color.Unspecified)
     }
     Text(
         text,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.titleMediumEmphasized,
         color = color,
         modifier = Modifier.fillMaxWidth().padding(
-            start = 16.dp,
-            top = 16.dp,
-            bottom = 4.dp
+            start = 32.dp,
+            top = 20.dp,
+            bottom = 8.dp
         ).semantics {
             heading()
         }

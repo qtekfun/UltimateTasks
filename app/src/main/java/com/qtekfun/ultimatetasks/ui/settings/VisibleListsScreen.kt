@@ -18,17 +18,12 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -39,29 +34,21 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qtekfun.ultimatetasks.R
 import com.qtekfun.ultimatetasks.data.local.entity.TaskListEntity
-import com.qtekfun.ultimatetasks.ui.detail.DetailCard
+import com.qtekfun.ultimatetasks.ui.components.ScreenTopBar
+import com.qtekfun.ultimatetasks.ui.components.Segments
 import com.qtekfun.ultimatetasks.ui.theme.ListColors
+import com.qtekfun.ultimatetasks.ui.theme.screen
 
 /**
  * Which lists the app shows (RF-09). Nothing is filtered automatically, Deck's lists included:
  * a hidden list leaves the home screen, the smart lists, search and reminders, and keeps syncing.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VisibleListsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val lists by viewModel.taskLists.collectAsStateWithLifecycle()
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_visible_lists)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                    }
-                }
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        topBar = { ScreenTopBar(stringResource(R.string.settings_visible_lists), onBack) },
+        containerColor = MaterialTheme.colorScheme.screen
     ) { padding ->
         Column(
             Modifier.padding(
@@ -74,10 +61,11 @@ fun VisibleListsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            DetailCard {
-                lists.forEachIndexed { index, list ->
-                    VisibleListRow(list) { viewModel.setVisible(list.href, it) }
-                    if (index < lists.lastIndex) HorizontalDivider(Modifier.padding(start = 60.dp))
+            Segments {
+                lists.forEach { list ->
+                    segment(list.href) {
+                        VisibleListRow(list) { viewModel.setVisible(list.href, it) }
+                    }
                 }
             }
         }

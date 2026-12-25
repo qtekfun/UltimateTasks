@@ -9,6 +9,64 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.2.0-rc.1] - 2026-12-25
+
+Add tasks without opening the app.
+
+### Added
+- Quick add: a small window to write a task over any app, from a quick settings tile, a home screen widget, a long press on the app icon, the text selected in another app, or as the phone's assistant if you choose it.
+- One line says it all, in English or Spanish: "call the dentist tomorrow at 10 #health !!" sets the date, tag and priority. What was understood is shown, and a tap undoes it.
+- With robust mode on, add a task right from its notification.
+
+## [1.1.0-rc.5] - 2026-12-25
+
+An icon that matches the new look.
+
+### Changed
+- A new app icon: the wavy badge a task gets when you complete it.
+
+### Fixed
+- The icon in notifications and the themed app icon now show the tick, instead of a plain disc.
+
+## [1.1.0-rc.4] - 2026-12-24
+
+Phones on their side.
+
+### Fixed
+- A phone in landscape no longer splits into panes, which left no room for anything: it shows one screen at a time, as upright, with the four smart lists in a single row.
+
+## [1.1.0-rc.3] - 2026-12-24
+
+A layout made for tablets and foldables.
+
+### Added
+- On tablets and foldables, home is a sidebar that marks the open list, the list and task details are rounded panes sized to the window, and settings, sign-in and the other single screens keep a comfortable width.
+
+### Fixed
+- With two panes and a task open, choosing another list now shows it.
+- With several panes, a task half typed in one list is added to that list when you switch to another, and "New task" focuses the field even when its list is already open.
+
+## [1.1.0-rc.2] - 2026-12-24
+
+Choose how the app looks and what home leads with.
+
+### Added
+- A Home setting in Appearance: the smart list grid, or Today first, with the progress of the day and today's tasks right on the home screen. It is part of the settings backup.
+- A Style setting in Appearance: Serene, or Expressive, with big shapes, blocks of color for the lists and tinted titles. It is part of the settings backup.
+
+## [1.1.0-rc.1] - 2026-12-24
+
+A new look, based on Material 3 Expressive.
+
+### Added
+- A field to add tasks is always at the foot of each list. Enter adds the task and opens its details; the + button adds it and lets you type the next one.
+- Each list shows how many tasks are left.
+
+### Changed
+- New look, based on Material 3 Expressive: grouped rows, bolder titles, livelier motion and shapes, and list colors that adapt to stay readable in light and dark.
+- On phones, a task's details open in a sheet over the list. On tablets they stay in the side pane.
+- Home has the search field at the top and Today stands out from the other smart lists.
+
 ## [1.0.0-rc.7] - 2026-11-12
 
 Foldable and tablet fix.
