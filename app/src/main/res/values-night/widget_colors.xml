@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 UltimateTasks contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <color name="widget_container">#FF1D2F4D</color>
+    <color name="widget_ink">#FFA8C8FF</color>
+</resources>
