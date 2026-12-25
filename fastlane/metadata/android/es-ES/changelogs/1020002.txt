@@ -1,0 +1,1 @@
+En tabletas, mantén pulsada una tarea y suéltala en una lista del panel lateral para moverla, con sus subtareas y con «Deshacer». Cambiar la lista desde el detalle ya no deja atrás las subtareas.

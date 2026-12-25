@@ -9,6 +9,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.2.0-rc.2] - 2026-12-25
+
 ### Added
 - On tablets, drag a task onto a list of the sidebar to move it there: hold it, drop it, and undo if it was a slip. Its subtasks go with it.
 
