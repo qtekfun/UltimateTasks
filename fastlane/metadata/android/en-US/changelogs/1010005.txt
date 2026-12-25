@@ -1,0 +1,1 @@
+A new app icon to match the new look: the wavy badge a task gets when you complete it. The icon in notifications and the themed icon now show the tick, instead of a plain disc.

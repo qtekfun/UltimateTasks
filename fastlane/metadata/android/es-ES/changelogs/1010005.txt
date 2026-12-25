@@ -1,0 +1,1 @@
+Icono nuevo, a juego con el nuevo aspecto: la insignia ondulada de una tarea completada. El icono de las notificaciones y el icono temático muestran ahora la marca, en vez de un círculo liso.

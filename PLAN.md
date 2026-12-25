@@ -79,3 +79,4 @@ Aspecto según RF-16. Cada tarea se publica como versión candidata para probarl
 - [x] **T37 Inicio «Hoy primero»**: progreso del día en domain, pantalla y ajuste «Inicio» (con copia de seguridad).
 - [x] **T38 Estilo Expresivo**: formas grandes, cabeceras teñidas y ajuste «Estilo» (con copia de seguridad).
 - [x] **T39 Formato tablet**: los dos estilos y los dos inicios adaptados a dos y tres paneles (RF-15), en vertical, apaisado y plegables: anchos, cuadrícula y formas en el panel lateral, panel de detalle y barra «Nueva tarea»; capturas de tablet (pendientes, con un dispositivo real).
+- [x] **T40 Icono nuevo**: la insignia ondulada de una tarea completada, con versiones propias para el icono temático y las notificaciones.
