@@ -56,7 +56,7 @@ class ReminderNotifier @Inject constructor(@ApplicationContext private val conte
             context.getString(R.string.reminder_text, reminder.listName, formatDue(reminder.due))
         }
         val builder = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(reminder.title)
             .setContentText(text)
             .setContentIntent(open)
