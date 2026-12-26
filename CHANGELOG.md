@@ -9,6 +9,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.2.0-rc.4] - 2026-12-26
+
+### Changed
+- The fixed notification of robust mode no longer shows on the lock screen.
+
+### Added
+- "Hide its icon", next to robust mode: opens the Android setting that takes the notification's icon out of the status bar.
+
 ## [1.2.0-rc.3] - 2026-12-26
 
 ### Changed

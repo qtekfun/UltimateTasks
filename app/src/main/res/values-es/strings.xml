@@ -312,6 +312,8 @@
     <string name="robust_mode">Modo robusto</string>
     <string name="robust_mode_hint">Una notificación fija mantiene UltimateTasks activa para que el móvil no la cierre y los avisos lleguen. No usa la red.</string>
     <string name="robust_mode_recommended">Recomendado en tu móvil.</string>
+    <string name="robust_icon">Ocultar su icono</string>
+    <string name="robust_icon_hint">Android siempre muestra el icono de esta notificación si no eliges otra cosa: en la pantalla siguiente, pulsa Minimizar o desactiva la notificación. Los avisos siguen funcionando.</string>
     <string name="keep_alive_channel">Modo robusto</string>
     <string name="keep_alive_title">Avisos protegidos</string>
     <string name="keep_alive_text">UltimateTasks sigue activa para que tus avisos lleguen a su hora. No usa la red.</string>
