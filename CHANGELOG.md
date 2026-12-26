@@ -9,6 +9,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.2.0-rc.5] - 2026-12-26
+
+### Changed
+- The name under the icon follows the phone's language: Tareas in Spanish.
+
 ## [1.2.0-rc.4] - 2026-12-26
 
 ### Changed
