@@ -9,6 +9,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.2.0-rc.7] - 2026-12-27
+
+### Security
+- The app only opens a secure web page when you sign in to Nextcloud, whatever the server asks for.
+
 ## [1.2.0-rc.6] - 2026-12-26
 
 ### Fixed
