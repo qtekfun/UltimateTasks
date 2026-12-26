@@ -9,6 +9,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.2.0-rc.3] - 2026-12-26
+
+### Changed
+- The icon on the home screen now says Tasks. The app keeps its full name, UltimateTasks, in the system settings and inside the app.
+
 ## [1.2.0-rc.2] - 2026-12-25
 
 ### Added

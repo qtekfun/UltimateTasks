@@ -1,0 +1,1 @@
+The icon on the home screen now says Tasks. The app keeps its full name, UltimateTasks, in the system settings and inside the app.
