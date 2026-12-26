@@ -300,6 +300,8 @@
     <string name="robust_mode">Robust mode</string>
     <string name="robust_mode_hint">A fixed notification keeps UltimateTasks running so the phone does not close it and reminders arrive. It does not use the network.</string>
     <string name="robust_mode_recommended">Recommended on your phone.</string>
+    <string name="robust_icon">Hide its icon</string>
+    <string name="robust_icon_hint">Android always shows the icon of this notification unless you choose otherwise: on the next screen, tap Minimize or switch the notification off. Reminders keep working.</string>
     <string name="keep_alive_channel">Robust mode</string>
     <string name="keep_alive_title">Reminders protected</string>
     <string name="keep_alive_text">UltimateTasks stays running so your reminders arrive on time. It does not use the network.</string>
