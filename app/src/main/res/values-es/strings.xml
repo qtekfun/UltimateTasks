@@ -366,4 +366,5 @@
     <string name="quick_add_failed">No se pudo añadir la tarea.</string>
     <string name="quick_add_ignore">No usar %1$s</string>
     <string name="quick_add_widget">Un botón para añadir una tarea desde la pantalla de inicio.</string>
+    <string name="launcher_name">Tareas</string>
 </resources>
