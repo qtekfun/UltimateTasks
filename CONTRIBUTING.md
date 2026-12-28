@@ -36,8 +36,8 @@ Thanks for helping! A few rules keep UltimateTasks free, reliable and easy to re
 - JUnit 5, MockK, Turbine, MockWebServer and in-memory Room for unit tests; Compose UI tests for the key flows.
 - Coverage (Kover): at least 85% over `domain`, `data` and `sync`; **100%** on the sync queue, the conflict resolver, recurrence and reminder planning.
 - A test must be able to fail for a real reason: no empty or tautological tests to raise the numbers.
-- `connectedDebugAndroidTest` uninstalls the app when it ends, data included. To keep your own data on a test phone, install both APKs (`installDebug installDebugAndroidTest`) and run `adb shell am instrument -w com.qtekfun.ultimatetasks.test/com.qtekfun.ultimatetasks.HiltTestRunner`.
-- Store and README screenshots come from `Screenshots`, with made-up tasks: add `-e screenshots true -e class com.qtekfun.ultimatetasks.Screenshots` to that command, once per app language, and copy `files/screenshots/` into `fastlane/metadata/android/<locale>/images/phoneScreenshots/`.
+- `connectedDebugAndroidTest` uninstalls the app when it ends, data included. To keep your own data on a test phone, install both APKs (`installDebug installDebugAndroidTest`) and run `adb shell am instrument -w com.alforjadigital.ultimatetasks.test/com.alforjadigital.ultimatetasks.HiltTestRunner`.
+- Store and README screenshots come from `Screenshots`, with made-up tasks: add `-e screenshots true -e class com.alforjadigital.ultimatetasks.Screenshots` to that command, once per app language, and copy `files/screenshots/` into `fastlane/metadata/android/<locale>/images/phoneScreenshots/`.
 
 ## Dependencies and versions
 

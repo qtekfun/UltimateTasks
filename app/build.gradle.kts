@@ -43,19 +43,19 @@ fun versionCodeOf(version: String): Int {
 val releaseKeystore: String? = System.getenv("UT_KEYSTORE_FILE")
 
 android {
-    namespace = "com.qtekfun.ultimatetasks"
+    namespace = "com.alforjadigital.ultimatetasks"
     // 37.1: what Compose 1.13 compiles against.
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "com.qtekfun.ultimatetasks"
+        applicationId = "com.alforjadigital.ultimatetasks"
         minSdk = 26
         targetSdk = 37
         versionCode = versionCodeOf(appVersion)
         versionName = appVersion
-        testInstrumentationRunner = "com.qtekfun.ultimatetasks.HiltTestRunner"
+        testInstrumentationRunner = "com.alforjadigital.ultimatetasks.HiltTestRunner"
     }
 
     signingConfigs {
@@ -148,15 +148,15 @@ ktlint {
 // conflict resolver, the recurrence engine and the reminder planner. Generated code and pure
 // Compose UI are excluded.
 val coveredPackages = listOf(
-    "com.qtekfun.ultimatetasks.domain",
-    "com.qtekfun.ultimatetasks.data",
-    "com.qtekfun.ultimatetasks.sync"
+    "com.alforjadigital.ultimatetasks.domain",
+    "com.alforjadigital.ultimatetasks.data",
+    "com.alforjadigital.ultimatetasks.sync"
 )
 val criticalPackages = listOf(
-    "com.qtekfun.ultimatetasks.sync.queue",
-    "com.qtekfun.ultimatetasks.sync.conflict",
-    "com.qtekfun.ultimatetasks.domain.recurrence",
-    "com.qtekfun.ultimatetasks.domain.reminders"
+    "com.alforjadigital.ultimatetasks.sync.queue",
+    "com.alforjadigital.ultimatetasks.sync.conflict",
+    "com.alforjadigital.ultimatetasks.domain.recurrence",
+    "com.alforjadigital.ultimatetasks.domain.reminders"
 )
 
 /**
@@ -164,7 +164,7 @@ val criticalPackages = listOf(
  * variant: variant filters replace the global ones instead of adding to them.
  */
 fun KoverReportFilter.generatedAndUiCode() {
-    packages("com.qtekfun.ultimatetasks.ui", "dagger.hilt.internal", "hilt_aggregated_deps")
+    packages("com.alforjadigital.ultimatetasks.ui", "dagger.hilt.internal", "hilt_aggregated_deps")
     classes(
         "*.R",
         "*.R$*",

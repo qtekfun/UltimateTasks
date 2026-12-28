@@ -111,9 +111,9 @@ Hoja/pantalla con, en este orden:
 
 #### Diagnóstico en el móvil
 Con el móvil conectado por adb:
-- `adb shell dumpsys package com.qtekfun.ultimatetasks | grep stopped`: `stopped=true` significa que el sistema (o el usuario) forzó la detención; Android borra entonces **todas** las alarmas de la app hasta que se vuelva a abrir. `stopped=false` con avisos que no llegan apunta a congelación o retrasos de batería.
-- `adb shell dumpsys alarm | grep com.qtekfun.ultimatetasks`: las alarmas programadas ahora mismo (una por aviso futuro, más la del latido, `HEARTBEAT`). Si no sale nada y hay avisos pendientes, se perdieron.
-- `adb shell dumpsys deviceidle whitelist`: si aparece `com.qtekfun.ultimatetasks`, la app está exenta de la optimización de batería (Doze).
+- `adb shell dumpsys package com.alforjadigital.ultimatetasks | grep stopped`: `stopped=true` significa que el sistema (o el usuario) forzó la detención; Android borra entonces **todas** las alarmas de la app hasta que se vuelva a abrir. `stopped=false` con avisos que no llegan apunta a congelación o retrasos de batería.
+- `adb shell dumpsys alarm | grep com.alforjadigital.ultimatetasks`: las alarmas programadas ahora mismo (una por aviso futuro, más la del latido, `HEARTBEAT`). Si no sale nada y hay avisos pendientes, se perdieron.
+- `adb shell dumpsys deviceidle whitelist`: si aparece `com.alforjadigital.ultimatetasks`, la app está exenta de la optimización de batería (Doze).
 
 ### RF-12 Búsqueda
 - Barra en la home. Busca en título, notas y etiquetas de las listas visibles; resultados agrupados por lista, con opción de incluir completadas.
@@ -214,7 +214,7 @@ Pixel 8 (1080×2400, Android 17), build release minificada firmada con la clave 
 - Versión mínima de Nextcloud soportada.
 
 ### Decisiones tomadas (entrevista 2026-10-03)
-- Sync CalDAV propia; una cuenta; nombre UltimateTasks (`com.qtekfun.ultimatetasks`); repo `qtekfun/UltimateTasks`.
+- Sync CalDAV propia; una cuenta; nombre UltimateTasks (`com.alforjadigital.ultimatetasks`); repo `qtekfun/UltimateTasks`.
 - Código común copiado y adaptado desde UltimateDeck (no librería compartida).
 - Recurrencia con presets + personalizada; posponer = aviso (local) y fecha (sincronizada).
 - Campos: hora opcional, subtareas, prioridad, etiquetas, URL. Los adjuntos se implementaron y se retiraron (Nextcloud Tasks no los muestra).
