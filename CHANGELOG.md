@@ -9,6 +9,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.2.0-rc.8] - 2026-12-29
+
+### Changed
+- New package name: `com.alforjadigital.ultimatetasks`. Android sees a new app: it installs next to the old one and does not take its data.
+
 ## [1.2.0-rc.7] - 2026-12-27
 
 ### Security
