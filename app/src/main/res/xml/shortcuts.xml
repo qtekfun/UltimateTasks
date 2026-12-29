@@ -10,7 +10,7 @@
         android:shortcutShortLabel="@string/new_task">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="com.qtekfun.ultimatetasks.ui.quickadd.QuickAddActivity"
-            android:targetPackage="com.qtekfun.ultimatetasks" />
+            android:targetClass="com.alforjadigital.ultimatetasks.ui.quickadd.QuickAddActivity"
+            android:targetPackage="com.alforjadigital.ultimatetasks" />
     </shortcut>
 </shortcuts>

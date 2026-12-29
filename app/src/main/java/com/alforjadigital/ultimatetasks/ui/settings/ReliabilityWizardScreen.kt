@@ -1,0 +1,140 @@
+// SPDX-FileCopyrightText: 2026 UltimateTasks contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.alforjadigital.ultimatetasks.ui.settings
+
+import android.os.Build
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.alforjadigital.ultimatetasks.R
+import com.alforjadigital.ultimatetasks.domain.reminders.PhoneMaker
+import com.alforjadigital.ultimatetasks.ui.components.SegmentCard
+import com.alforjadigital.ultimatetasks.ui.theme.screen
+
+/**
+ * Makes reminders arrive on phones that stop apps in the background (RF-01): each step says why
+ * it is asked and shows whether it is done. Shown once after signing in; Settings repeats it.
+ */
+@Composable
+fun ReliabilityWizardScreen(onDone: () -> Unit, viewModel: SettingsViewModel = viewModel()) {
+    val context = LocalContext.current
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val maker = PhoneMaker.of(Build.MANUFACTURER)
+    Scaffold(containerColor = MaterialTheme.colorScheme.screen) { padding ->
+        Column(
+            Modifier.padding(
+                padding
+            ).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                stringResource(R.string.wizard_title),
+                style = MaterialTheme.typography.headlineLargeEmphasized,
+                modifier = Modifier.semantics { heading() }
+            )
+            Text(
+                stringResource(R.string.wizard_intro),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            WizardSteps(maker)
+            SegmentCard {
+                val hint = if (maker == PhoneMaker.OTHER) {
+                    R.string.settings_alarm_mode_hint
+                } else {
+                    R.string.wizard_alarm_recommended
+                }
+                SwitchSetting(
+                    stringResource(R.string.settings_alarm_mode),
+                    stringResource(hint),
+                    settings.alarmClock,
+                    viewModel::setAlarmClock
+                )
+            }
+            SegmentCard { RobustModeSetting(settings.robustMode, viewModel::setRobustMode) }
+            TestReminderButton()
+            Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.wizard_done))
+            }
+        }
+    }
+}
+
+/** One card per thing to allow, each showing whether it is done. */
+@Composable
+private fun WizardSteps(maker: PhoneMaker) {
+    val context = LocalContext.current
+    // Permissions change in other screens: read them again when coming back.
+    var refresh by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
+    val notifications = remember(refresh) { ReminderPermissions.notificationsAllowed(context) }
+    val exact = remember(refresh) { ReminderPermissions.exactAlarmsAllowed(context) }
+    val exempt = remember(refresh) { ReminderPermissions.batteryExempt(context) }
+    val unused = remember(refresh) { ReminderPermissions.unusedAppsExempt(context) }
+    val askNotifications = rememberNotificationRequest { refresh++ }
+    // As in UltimateDeck: the system dialog comes up on its own the first time.
+    var asked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!asked && !notifications && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            asked = true
+            askNotifications()
+        }
+    }
+    WizardStep(
+        R.string.settings_notifications,
+        R.string.wizard_notifications_why,
+        notifications,
+        askNotifications
+    )
+    WizardStep(R.string.wizard_exact, R.string.wizard_exact_why, exact) {
+        ReminderPermissions.askExactAlarms(context)
+    }
+    WizardStep(R.string.settings_battery, R.string.wizard_battery_why, exempt) {
+        ReminderPermissions.askBatteryExemption(context)
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        WizardStep(R.string.settings_unused_apps, R.string.wizard_unused_why, unused) {
+            PhoneSettings.askUnusedAppsExemption(context)
+        }
+    }
+    SegmentCard { MakerAdvice(maker) }
+}
+
+@Composable
+private fun WizardStep(title: Int, why: Int, done: Boolean, onFix: () -> Unit) {
+    SegmentCard {
+        StatusRow(stringResource(title), done, onFix)
+        Text(
+            stringResource(why),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+        )
+    }
+}
