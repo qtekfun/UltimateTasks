@@ -24,7 +24,7 @@ Builds:
     gradle:
       - yes
 
-AllowedAPKSigningKeys: 6fe01fec137da2011b44d77a455965ad2aa641974a2f70876c9de7ba28053619
+AllowedAPKSigningKeys: 56e4e041c8cc0f63e27595ecde428e938d63bc1e039109bba6027b1d4f8357ab
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
