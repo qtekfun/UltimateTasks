@@ -9,6 +9,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- Settings links to the privacy policy, which opens in the browser.
+- Every release also goes to internal testing in Google Play.
+
 ## [1.2.0] - 2026-12-30
 
 Add tasks without opening the app. It gathers everything of the eight release candidates of 1.2.0.
