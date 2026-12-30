@@ -9,60 +9,29 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-## [1.2.0-rc.9] - 2026-12-30
+## [1.2.0] - 2026-12-30
 
-### Changed
-- Built, signed and published from the project's own server. The app itself does not change.
-
-## [1.2.0-rc.8] - 2026-12-29
-
-### Changed
-- New package name: `com.alforjadigital.ultimatetasks`. Android sees a new app: it installs next to the old one and does not take its data.
-
-## [1.2.0-rc.7] - 2026-12-27
-
-### Security
-- The app only opens a secure web page when you sign in to Nextcloud, whatever the server asks for.
-
-## [1.2.0-rc.6] - 2026-12-26
-
-### Fixed
-- With robust mode on, the settings always show how its notification stands. If you had hidden its icon or switched the notification off, the option no longer disappears: it says so and takes you to the system settings to change it.
-
-## [1.2.0-rc.5] - 2026-12-26
-
-### Changed
-- The name under the icon follows the phone's language: Tareas in Spanish.
-
-## [1.2.0-rc.4] - 2026-12-26
-
-### Changed
-- The fixed notification of robust mode no longer shows on the lock screen.
-
-### Added
-- "Hide its icon", next to robust mode: opens the Android setting that takes the notification's icon out of the status bar.
-
-## [1.2.0-rc.3] - 2026-12-26
-
-### Changed
-- The icon on the home screen now says Tasks. The app keeps its full name, UltimateTasks, in the system settings and inside the app.
-
-## [1.2.0-rc.2] - 2026-12-25
-
-### Added
-- On tablets, drag a task onto a list of the sidebar to move it there: hold it, drop it, and undo if it was a slip. Its subtasks go with it.
-
-### Fixed
-- Changing the list of a task from its details no longer leaves its subtasks behind.
-
-## [1.2.0-rc.1] - 2026-12-25
-
-Add tasks without opening the app.
+Add tasks without opening the app. It gathers everything of the eight release candidates of 1.2.0.
 
 ### Added
 - Quick add: a small window to write a task over any app, from a quick settings tile, a home screen widget, a long press on the app icon, the text selected in another app, or as the phone's assistant if you choose it.
 - One line says it all, in English or Spanish: "call the dentist tomorrow at 10 #health !!" sets the date, tag and priority. What was understood is shown, and a tap undoes it.
 - With robust mode on, add a task right from its notification.
+- On tablets, drag a task onto a list of the sidebar to move it there: hold it, drop it, and undo if it was a slip. Its subtasks go with it.
+- "Hide its icon", next to robust mode: opens the Android setting that takes the notification's icon out of the status bar.
+
+### Changed
+- New package name: `com.alforjadigital.ultimatetasks`. Android sees a new app: it installs next to the old one and does not take its data.
+- The name under the icon is Tasks, or Tareas in Spanish. The app keeps its full name, UltimateTasks, in the system settings and inside the app.
+- The fixed notification of robust mode no longer shows on the lock screen.
+- Built, signed and published from the project's own server.
+
+### Fixed
+- Changing the list of a task from its details no longer leaves its subtasks behind.
+- With robust mode on, the settings always show how its notification stands, also when you have hidden its icon or switched it off.
+
+### Security
+- The app only opens a secure web page when you sign in to Nextcloud, whatever the server asks for.
 
 ## [1.1.0-rc.5] - 2026-12-25
 

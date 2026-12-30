@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # Release (see RELEASING.md).
-# - Tag vX.Y.Z or vX.Y.Z-rc.N (push): checks the tag against appVersion, runs the checks, builds the
+# - Tag vX.Y.Z (push): checks the tag against appVersion, runs the checks, builds the
 #   unsigned APK, signs and verifies it in a job of its own (the only one that sees the key: no Gradle,
-#   plugin or library runs there) and publishes a release of this repository with the APK and its SHA-256. 0.x
-#   versions and -rc tags are pre-releases.
+#   plugin or library runs there) and publishes a release of this repository with the APK and its SHA-256.
 # - Manual dispatch: a dry run that builds and checks everything and publishes nothing.
 name: Release
 
@@ -30,7 +29,6 @@ jobs:
     timeout-minutes: 45
     outputs:
       version: ${{ steps.v.outputs.version }}
-      prerelease: ${{ steps.v.outputs.prerelease }}
       publish: ${{ steps.v.outputs.publish }}
     steps:
       - uses: https://code.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,8 +53,7 @@ jobs:
             publish=false
             echo "::notice::Dry run of $version: builds and checks everything, publishes nothing"
           fi
-          case "$version" in 0.* | *-*) prerelease=true ;; *) prerelease=false ;; esac
-          { echo "version=$version"; echo "prerelease=$prerelease"; echo "publish=$publish"; } >> "$GITHUB_OUTPUT"
+          { echo "version=$version"; echo "publish=$publish"; } >> "$GITHUB_OUTPUT"
 
       - name: Release notes
         env:
@@ -194,7 +191,6 @@ jobs:
           TOKEN: ${{ github.token }}
           API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}/releases
           VERSION: ${{ needs.apk.outputs.version }}
-          PRERELEASE: ${{ needs.apk.outputs.prerelease }}
         run: |
           apk="UltimateTasks-$VERSION.apk"
           sha256sum -c "$apk.sha256"
@@ -208,7 +204,6 @@ jobs:
               "tag_name": os.environ["GITHUB_REF_NAME"],
               "name": "UltimateTasks " + os.environ["VERSION"],
               "body": pathlib.Path("notes.md").read_text(),
-              "prerelease": os.environ["PRERELEASE"] == "true",
               "draft": True,
           }))
           PY

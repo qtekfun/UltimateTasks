@@ -7,8 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Versions
 
-- The version lives in one place: `appVersion` in `gradle.properties`, as SemVer (`1.2.3`), or `1.2.3-rc.N` for a release candidate.
-- The Android version code is derived from it, never set by hand: `(MAJOR*10000 + MINOR*100 + PATCH) * 100 + N`, with `N = 99` for a final release. So `1.0.0-rc.1` is `1000001` and `1.0.0` is `1000099`: a final version always sorts after its release candidates, and nothing depends on dates or the machine (reproducible builds).
+- The version lives in one place: `appVersion` in `gradle.properties`, as plain SemVer: `1.2.3`. There are no release candidates.
+- The Android version code is derived from it, never set by hand: `(MAJOR*10000 + MINOR*100 + PATCH) * 100 + 99`. So `1.2.0` is `1020099`. The 99 keeps every version above the release candidates there were until December 2026.
 - Before 1.0.0 the app is `0.x`.
 
 ## Signing (one time)
@@ -39,8 +39,8 @@ Releases are signed with the project's own key, and the builds are reproducible:
    ```sh
    git tag vX.Y.Z && git push origin vX.Y.Z
    ```
-5. The **Release** workflow checks that the tag matches `appVersion`, runs `./gradlew check`, builds, signs and publishes a release with the APK, its SHA-256 and the notes of that version. Run by hand, it is a dry run that publishes nothing. Release candidates (`-rc.N`) are marked as pre-releases.
-6. F-Droid picks the new tag up by itself (`UpdateCheckMode: Tags`, final versions only: release candidates are not offered there).
+5. The **Release** workflow checks that the tag matches `appVersion`, runs `./gradlew check`, builds, signs and publishes a release with the APK, its SHA-256 and the notes of that version. Run by hand, it is a dry run that publishes nothing.
+6. F-Droid picks the new tag up by itself (`UpdateCheckMode: Tags`).
 
 ## Screenshots
 

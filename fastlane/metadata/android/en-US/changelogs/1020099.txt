@@ -1,0 +1,1 @@
+Add tasks from any app: quick settings tile, widget or selected text. Write it all in one line, with date, tag and priority. On tablets, drag tasks between lists.
