@@ -13,14 +13,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Signing (one time)
 
-Releases are signed with the project's own key, and the builds are reproducible: F-Droid builds the same source, checks that its APK matches the one published here and then ships ours. That way the app can be updated from F-Droid or GitHub interchangeably.
+Releases are signed with the project's own key, and the builds are reproducible: F-Droid builds the same source, checks that its APK matches the one published here and then ships ours. That way the app can be updated from F-Droid or from here interchangeably.
 
 1. Create the key, and keep the file and passwords somewhere safe and **backed up**: if the key is lost, users would have to uninstall to update.
    ```sh
    keytool -genkeypair -v -keystore ultimatetasks-release.jks -alias ultimatetasks \
      -keyalg RSA -keysize 4096 -validity 10000
    ```
-2. Add these secrets to the GitHub repository (Settings → Secrets and variables → Actions):
+2. Add these secrets to the repository (Settings → Actions → Secrets). Only the job that signs sees them, and nothing of the project runs there:
    - `UT_KEYSTORE_BASE64`: `base64 -w0 ultimatetasks-release.jks`
    - `UT_KEYSTORE_PASSWORD`, `UT_KEY_ALIAS` (`ultimatetasks`), `UT_KEY_PASSWORD`
 3. For F-Droid, give them the certificate fingerprint (`AllowedAPKSigningKeys` in its metadata):
@@ -28,7 +28,7 @@ Releases are signed with the project's own key, and the builds are reproducible:
    keytool -list -v -keystore ultimatetasks-release.jks -alias ultimatetasks | grep SHA256
    ```
 
-Without these variables, `./gradlew assembleRelease` builds an unsigned APK, which is what F-Droid does before comparing.
+`./gradlew assembleRelease` always builds an unsigned APK, which is what F-Droid does before comparing.
 
 ## Making a release
 
@@ -39,7 +39,7 @@ Without these variables, `./gradlew assembleRelease` builds an unsigned APK, whi
    ```sh
    git tag vX.Y.Z && git push origin vX.Y.Z
    ```
-5. The **Release** workflow checks that the tag matches `appVersion`, runs `./gradlew check`, builds the signed APK and publishes a GitHub Release with the notes of that version. Release candidates (`-rc.N`) are marked as pre-releases.
+5. The **Release** workflow checks that the tag matches `appVersion`, runs `./gradlew check`, builds, signs and publishes a release with the APK, its SHA-256 and the notes of that version. Run by hand, it is a dry run that publishes nothing. Release candidates (`-rc.N`) are marked as pre-releases.
 6. F-Droid picks the new tag up by itself (`UpdateCheckMode: Tags`, final versions only: release candidates are not offered there).
 
 ## Screenshots

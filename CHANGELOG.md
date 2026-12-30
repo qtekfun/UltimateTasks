@@ -9,6 +9,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.2.0-rc.9] - 2026-12-30
+
+### Changed
+- Built, signed and published from the project's own server. The app itself does not change.
+
 ## [1.2.0-rc.8] - 2026-12-29
 
 ### Changed
@@ -183,10 +188,3 @@ First release candidate of 1.0.0.
 - Tablets and wide windows: two or three panes.
 - Accessibility: TalkBack reads each task as one element with its actions; layouts hold at 200% font size.
 - English and Spanish.
-
-[Unreleased]: https://github.com/qtekfun/UltimateTasks/compare/v1.0.0-rc.5...HEAD
-[1.0.0-rc.5]: https://github.com/qtekfun/UltimateTasks/compare/v1.0.0-rc.4...v1.0.0-rc.5
-[1.0.0-rc.4]: https://github.com/qtekfun/UltimateTasks/compare/v1.0.0-rc.3...v1.0.0-rc.4
-[1.0.0-rc.3]: https://github.com/qtekfun/UltimateTasks/compare/v1.0.0-rc.2...v1.0.0-rc.3
-[1.0.0-rc.2]: https://github.com/qtekfun/UltimateTasks/compare/v1.0.0-rc.1...v1.0.0-rc.2
-[1.0.0-rc.1]: https://github.com/qtekfun/UltimateTasks/releases/tag/v1.0.0-rc.1

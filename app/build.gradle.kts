@@ -39,9 +39,6 @@ fun versionCodeOf(version: String): Int {
     return base * 100 + (rc.toIntOrNull() ?: 99)
 }
 
-/** Release signing from the environment (CI secrets); without it the release APK is unsigned. */
-val releaseKeystore: String? = System.getenv("UT_KEYSTORE_FILE")
-
 android {
     namespace = "com.alforjadigital.ultimatetasks"
     // 37.1: what Compose 1.13 compiles against.
@@ -58,17 +55,6 @@ android {
         testInstrumentationRunner = "com.alforjadigital.ultimatetasks.HiltTestRunner"
     }
 
-    signingConfigs {
-        if (releaseKeystore != null) {
-            create("release") {
-                storeFile = file(releaseKeystore)
-                storePassword = System.getenv("UT_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("UT_KEY_ALIAS")
-                keyPassword = System.getenv("UT_KEY_PASSWORD")
-            }
-        }
-    }
-
     // Reproducible builds (F-Droid): no Google-encrypted dependency blob in the APK.
     dependenciesInfo {
         includeInApk = false
@@ -77,7 +63,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("release")
+            // Never signed by Gradle: the release workflow signs in a job of its own.
             // The git commit is not part of the APK: a build from a source tarball must match.
             vcsInfo.include = false
             isMinifyEnabled = true
@@ -108,7 +94,7 @@ android {
         warningsAsErrors = true
         abortOnError = true
         checkReleaseBuilds = true
-        // Dependabot owns version bumps; a new upstream release must not turn CI red.
+        // Renovate owns version bumps; a new upstream release must not turn CI red.
         disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
     }
 

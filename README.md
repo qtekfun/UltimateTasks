@@ -9,7 +9,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 **Your Nextcloud tasks, the Apple Reminders way.**
 
-[![CI](https://github.com/qtekfun/UltimateTasks/actions/workflows/ci.yml/badge.svg)](https://github.com/qtekfun/UltimateTasks/actions/workflows/ci.yml)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#requirements)
 
