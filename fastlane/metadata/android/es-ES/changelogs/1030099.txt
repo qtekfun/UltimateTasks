@@ -1,0 +1,1 @@
+Política de privacidad en Ajustes. Al sincronizar listas de Deck ya no quedan errores en el registro de Nextcloud.

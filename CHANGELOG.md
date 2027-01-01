@@ -9,9 +9,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.3.0] - 2027-01-01
+
 ### Added
 - Settings links to the privacy policy, which opens in the browser.
 - Every release also goes to internal testing in Google Play.
+
+### Fixed
+- Each sync left an error in the Nextcloud log for every Deck list. The app asked those lists for their changes, which Deck does not support, before asking for the whole list. Now it asks for the whole list from the start.
 
 ## [1.2.0] - 2026-12-30
 

@@ -27,8 +27,14 @@ class FakeCalDav : Dispatcher() {
 
     val home = "/remote.php/dav/calendars/ana/"
 
-    /** Lists that answer sync-collection with 415, as Deck's do; they have a ctag instead. */
+    /** Lists that answer sync-collection with 415 and have no sync token; they have a ctag. */
     val withoutSync = mutableSetOf<String>()
+
+    /** Among [withoutSync], the lists without a ctag either, as Deck's. */
+    val withoutCtag = mutableSetOf<String>()
+
+    /** The lists asked for a sync-collection they do not support, once per request. */
+    val unsupported = mutableListOf<String>()
 
     fun addList(name: String): String = (home + name.lowercase() + "/").also { lists[it] = name }
 
@@ -101,12 +107,10 @@ class FakeCalDav : Dispatcher() {
                     href,
                     "<d:displayname>$name</d:displayname>" +
                         "<d:resourcetype><d:collection/><c:calendar/></d:resourcetype>" +
-                        if (href in
-                            withoutSync
-                        ) {
-                            "<cs:getctag>${ctag(href)}</cs:getctag>"
-                        } else {
-                            "<d:sync-token>$version</d:sync-token>"
+                        when (href) {
+                            in withoutCtag -> ""
+                            in withoutSync -> "<cs:getctag>${ctag(href)}</cs:getctag>"
+                            else -> "<d:sync-token>$version</d:sync-token>"
                         }
                 )
             }.toTypedArray()
@@ -118,7 +122,10 @@ class FakeCalDav : Dispatcher() {
     private fun ctag(list: String) = log.lastOrNull { it.second.startsWith(list) }?.first ?: 0
 
     private fun report(path: String, body: String): MockResponse = when {
-        "sync-collection" in body && path in withoutSync -> MockResponse(415)
+        "sync-collection" in body && path in withoutSync -> {
+            unsupported += path
+            MockResponse(415)
+        }
 
         "calendar-query" in body -> multistatus(
             *resources.keys.filter {

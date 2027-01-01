@@ -1,0 +1,1 @@
+Privacy policy in Settings. Syncing with Deck lists no longer leaves errors in the Nextcloud log.
