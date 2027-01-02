@@ -76,8 +76,9 @@ fun SettingsScreen(
             SectionTitle(stringResource(R.string.settings_account))
             AccountSection(accountName, onLogOut)
             val privacy = stringResource(R.string.settings_privacy_url)
-            WebLink(R.string.settings_privacy, privacy, Modifier.align(Alignment.CenterHorizontally))
-            WebLink(R.string.source_code, SOURCE_URL, Modifier.align(Alignment.CenterHorizontally))
+            val centred = Modifier.align(Alignment.CenterHorizontally)
+            WebLink(R.string.settings_privacy, privacy, centred)
+            WebLink(R.string.source_code, SOURCE_URL, centred)
             Text(
                 stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodySmall,
