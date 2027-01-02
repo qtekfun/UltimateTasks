@@ -4,6 +4,7 @@
 package com.alforjadigital.ultimatetasks.ui.settings
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -74,18 +75,10 @@ fun SettingsScreen(
             BackupSection()
             SectionTitle(stringResource(R.string.settings_account))
             AccountSection(accountName, onLogOut)
-            val browser = LocalUriHandler.current
             val privacy = stringResource(R.string.settings_privacy_url)
-            TextButton(
-                onClick = {
-                    try {
-                        browser.openUri(privacy)
-                    } catch (_: IllegalArgumentException) {
-                        // A phone may have no browser: then there is nothing to open.
-                    }
-                },
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            ) { Text(stringResource(R.string.settings_privacy)) }
+            val centred = Modifier.align(Alignment.CenterHorizontally)
+            WebLink(R.string.settings_privacy, privacy, centred)
+            WebLink(R.string.source_code, SOURCE_URL, centred)
             Text(
                 stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodySmall,
@@ -95,6 +88,24 @@ fun SettingsScreen(
             )
         }
     }
+}
+
+private const val SOURCE_URL = "https://github.com/alforjadigital/UltimateTasks"
+
+/** A page of the web, in the browser. */
+@Composable
+private fun WebLink(@StringRes label: Int, url: String, modifier: Modifier = Modifier) {
+    val browser = LocalUriHandler.current
+    TextButton(
+        onClick = {
+            try {
+                browser.openUri(url)
+            } catch (_: IllegalArgumentException) {
+                // A phone may have no browser: then there is nothing to open.
+            }
+        },
+        modifier = modifier
+    ) { Text(stringResource(label)) }
 }
 
 /** Who is signed in, and logging out (with its confirmation). */

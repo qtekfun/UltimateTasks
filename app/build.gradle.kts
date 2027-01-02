@@ -132,7 +132,7 @@ ktlint {
     version.set(libs.versions.ktlint)
 }
 
-// Coverage policy (CLAUDE.md): >= 85% over domain/data/sync, 100% on the sync queue, the
+// Coverage policy: >= 85% over domain/data/sync, 100% on the sync queue, the
 // conflict resolver, the recurrence engine and the reminder planner. Generated code and pure
 // Compose UI are excluded.
 val coveredPackages = listOf(
@@ -148,7 +148,7 @@ val criticalPackages = listOf(
 )
 
 /**
- * Generated code and pure Compose UI, excluded from coverage (CLAUDE.md). Applied to each report
+ * Generated code and pure Compose UI, excluded from coverage. Applied to each report
  * variant: variant filters replace the global ones instead of adding to them.
  */
 fun KoverReportFilter.generatedAndUiCode() {
@@ -233,7 +233,7 @@ licensee {
 }
 
 // Google Play Services, Firebase and Crashlytics are banned outright (F-Droid
-// rules in CLAUDE.md), regardless of what license they declare.
+// rules), regardless of what license they declare.
 val checkForbiddenDependencies = tasks.register("checkForbiddenDependencies") {
     group = "verification"
     description =
