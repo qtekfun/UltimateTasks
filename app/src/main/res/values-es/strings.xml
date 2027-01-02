@@ -214,6 +214,8 @@
     <string name="language_system">Idioma del sistema</string>
     <string name="settings_account">Cuenta</string>
     <string name="settings_version">UltimateTasks %1$s</string>
+    <string name="settings_privacy">Política de privacidad</string>
+    <string name="settings_privacy_url">https://alforjadigital.com/apps/tasks/privacidad/</string>
 
     <string name="list_new">Nueva lista</string>
     <string name="list_edit">Editar lista</string>

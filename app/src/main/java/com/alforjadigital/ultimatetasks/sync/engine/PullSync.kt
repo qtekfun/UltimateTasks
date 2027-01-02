@@ -38,17 +38,11 @@ class PullSync @Inject constructor(
         val result = home(dav, account)
             .then { home -> dav.read.taskLists(home) }
             .then { collections ->
-                DavResult.Success(
-                    saveLists(account.id, collections).zip(
-                        collections.map {
-                            it.ctag
-                        }
-                    )
-                )
+                DavResult.Success(saveLists(account.id, collections).zip(collections))
             }
         if (result !is DavResult.Success) return result
-        return result.value.firstNotNullOfOrNull { (list, ctag) ->
-            pullList(dav, account.id, list, ctag)
+        return result.value.firstNotNullOfOrNull { (list, collection) ->
+            pullList(dav, account.id, list, collection)
         }
     }
 
@@ -99,28 +93,30 @@ class PullSync @Inject constructor(
     }
 
     /**
-     * Pulls one list: with its sync token when the server supports sync-collection, otherwise
-     * (as for the lists Deck publishes) every task with its ETag, and only when [ctag] changed.
+     * Pulls one list: what changed since its sync token when the server gives [collection] one,
+     * as RFC 6578 asks of every collection that supports sync-collection. Otherwise (as for the
+     * lists Deck publishes) every task with its ETag, unless its ctag says nothing changed.
      */
     private suspend fun pullList(
         dav: CalDav,
         accountId: Long,
         list: TaskListEntity,
-        ctag: String?
+        collection: DavCollection
     ): DavResult<*>? {
+        val ctag = collection.ctag
         if (list.syncToken == null && ctag != null && ctag == list.ctag) return null
-        var full = list.syncToken == null
-        var changes = dav.read.changes(list.href, list.syncToken)
+        val syncs = collection.syncToken != null
+        var full = !syncs || list.syncToken == null
+        var changes = if (syncs) {
+            dav.read.changes(list.href, list.syncToken)
+        } else {
+            dav.read.allTasks(list.href).then {
+                DavResult.Success(DavChanges(it, emptyList(), null))
+            }
+        }
         if (changes == DavResult.SyncTokenExpired) {
             full = true
             changes = dav.read.changes(list.href, null)
-        }
-        if (changes == DavResult.HttpError(UNSUPPORTED_REPORT)) {
-            full = true
-            changes =
-                dav.read.allTasks(list.href).then {
-                    DavResult.Success(DavChanges(it, emptyList(), null))
-                }
         }
         return changes.then { found -> fetchChanged(dav, accountId, list, found) }
             .then { (found, fetched) ->
@@ -178,8 +174,5 @@ class PullSync @Inject constructor(
     private companion object {
         /** Tasks per calendar-multiget request. */
         const val BATCH = 50
-
-        /** Sabre's answer to a REPORT the collection does not support. */
-        const val UNSUPPORTED_REPORT = 415
     }
 }

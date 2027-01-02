@@ -9,9 +9,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 **Your Nextcloud tasks, the Apple Reminders way.**
 
-[![CI](https://github.com/qtekfun/UltimateTasks/actions/workflows/ci.yml/badge.svg)](https://github.com/qtekfun/UltimateTasks/actions/workflows/ci.yml)
+[![CI](https://github.com/alforjadigital/UltimateTasks/actions/workflows/ci.yml/badge.svg)](https://github.com/alforjadigital/UltimateTasks/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/alforjadigital/UltimateTasks?sort=semver)](https://github.com/alforjadigital/UltimateTasks/releases/latest)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#requirements)
+
+<p align="center">
+  <a href="https://github.com/alforjadigital/UltimateTasks/releases/latest"><img src="https://raw.githubusercontent.com/rubenpgrady/get-it-on-github/refs/heads/main/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/alforjadigital/UltimateTasks"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
+</p>
 
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Home: Today, Scheduled, All and Completed, then my lists" width="30%">&nbsp;
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="A list with round checkboxes, notes and priority" width="30%">&nbsp;

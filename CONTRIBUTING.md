@@ -41,4 +41,4 @@ Thanks for helping! A few rules keep UltimateTasks free, reliable and easy to re
 
 ## Dependencies and versions
 
-Dependabot keeps versions up to date; do not bump them by hand. When dependencies change, regenerate `gradle/verification-metadata.xml` from a clean Gradle home.
+Renovate keeps versions up to date; do not bump them by hand. When dependencies change, regenerate `gradle/verification-metadata.xml` from a clean Gradle home.

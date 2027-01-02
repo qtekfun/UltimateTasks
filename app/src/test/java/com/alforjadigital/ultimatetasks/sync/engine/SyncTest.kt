@@ -168,6 +168,23 @@ class SyncTest {
     }
 
     @Test
+    fun `lists without a sync token are never asked for a sync-collection`() = runTest {
+        val deck = fake.addList("Deck")
+        fake.withoutSync += deck
+        fake.withoutCtag += deck
+        fake.put("${deck}card-1.ics", ics("card-1", "Tarjeta"))
+        fake.put("${deck}card-2.ics", ics("card-2", "Otra"))
+        assertNull(pullAll())
+        fake.remove("${deck}card-1.ics")
+        fake.requests.clear()
+        assertNull(pullAll())
+        assertNull(local("${deck}card-1.ics"))
+        assertEquals("Otra", local("${deck}card-2.ics")!!.summary)
+        assertEquals(emptyList<String>(), fake.unsupported)
+        assertEquals(1, fake.requests.count { it == "REPORT $deck" })
+    }
+
+    @Test
     fun `resources that are not tasks are ignored`() = runTest {
         fake.put(
             "${work}e.ics",
