@@ -360,4 +360,5 @@
     <string name="quick_add_failed">The task could not be added.</string>
     <string name="quick_add_ignore">Do not use %1$s</string>
     <string name="quick_add_widget">A button to add a task from the home screen.</string>
+    <string name="source_code">Source code</string>
 </resources>
